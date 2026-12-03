@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="BrightnessTray — Windows sistem tepsisinden harici monitör parlaklık kontrolü">
+  <defs>
+    <!-- Main background gradient (high-contrast on both light and dark GitHub themes) -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1222" />
+      <stop offset="52%" stop-color="#13213f" />
+      <stop offset="100%" stop-color="#1d1b42" />
+    </linearGradient>
+
+    <!-- Soft ambient sun glow -->
+    <radialGradient id="sun-glow" cx="136" cy="150" r="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.30" />
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="0.09" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Cool accent glow on the right -->
+    <radialGradient id="accent-glow" cx="1030" cy="145" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+      <stop offset="55%" stop-color="#818cf8" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#818cf8" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Sun icon gradient -->
+    <linearGradient id="sun-fill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="55%" stop-color="#fbbf24" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+
+    <!-- Slider track fill gradients -->
+    <linearGradient id="slider-warm" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+
+    <linearGradient id="slider-cool" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#818cf8" />
+    </linearGradient>
+
+    <!-- Subtle top sheen -->
+    <linearGradient id="card-sheen" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.01" />
+    </linearGradient>
+
+    <!-- Border highlight -->
+    <linearGradient id="border-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+      <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.25" />
+    </linearGradient>
+
+    <clipPath id="banner-clip">
+      <rect x="4" y="4" width="1192" height="292" rx="24" />
+    </clipPath>
+  </defs>
+
+  <!-- Outer card -->
+  <g clip-path="url(#banner-clip)">
+    <rect x="4" y="4" width="1192" height="292" rx="24" fill="url(#bg-grad)" />
+
+    <!-- Subtle ambient glows -->
+    <circle cx="136" cy="150" r="190" fill="url(#sun-glow)" />
+    <circle cx="1030" cy="145" r="240" fill="url(#accent-glow)" />
+
+    <!-- Subtle decorative geometric grid rings -->
+    <circle cx="136" cy="150" r="92" fill="none" stroke="#fbbf24" stroke-opacity="0.09" stroke-width="1" />
+    <circle cx="136" cy="150" r="134" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1" />
+
+    <!-- Top subtle highlight band -->
+    <rect x="4" y="4" width="1192" height="110" fill="url(#card-sheen)" />
+  </g>
+
+  <!-- Outer crisp border -->
+  <rect x="4.5" y="4.5" width="1191" height="291" rx="23.5" fill="none" stroke="url(#border-grad)" stroke-width="1.2" />
+
+  <!-- Sun icon glass badge -->
+  <g>
+    <rect x="74" y="88" width="124" height="124" rx="30" fill="#ffffff" fill-opacity="0.06" stroke="#fde68a" stroke-opacity="0.26" stroke-width="1.2" />
+
+    <!-- Sun rays -->
+    <g stroke="url(#sun-fill)" stroke-width="5" stroke-linecap="round">
+      <line x1="136" y1="125" x2="136" y2="114" />
+      <line x1="136" y1="175" x2="136" y2="186" />
+      <line x1="111" y1="150" x2="100" y2="150" />
+      <line x1="161" y1="150" x2="172" y2="150" />
+      <line x1="118.3" y1="132.3" x2="110.5" y2="124.5" />
+      <line x1="153.7" y1="167.7" x2="161.5" y2="175.5" />
+      <line x1="153.7" y1="132.3" x2="161.5" y2="124.5" />
+      <line x1="118.3" y1="167.7" x2="110.5" y2="175.5" />
+    </g>
+
+    <!-- Sun core -->
+    <circle cx="136" cy="150" r="17.5" fill="url(#sun-fill)" />
+    <circle cx="131" cy="145" r="5" fill="#fffbeb" fill-opacity="0.45" />
+  </g>
+
+  <!-- Title, slogan & spec pills -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif">
+    <text x="234" y="136" fill="#f8fafc" font-size="56" font-weight="700" letter-spacing="-1">BrightnessTray</text>
+    <text x="236" y="176" fill="#cbd5e1" font-size="19.5" font-weight="400">Sistem tepsisinden harici monitör parlaklık kontrolü</text>
+
+    <!-- Pill 1: DDC/CI & WMI -->
+    <rect x="236" y="198" width="128" height="30" rx="15" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
+    <text x="300" y="218" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">DDC/CI &amp; WMI</text>
+
+    <!-- Pill 2: Tauri 2 + Rust -->
+    <rect x="376" y="198" width="124" height="30" rx="15" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
+    <text x="438" y="218" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">Tauri 2 + Rust</text>
+
+    <!-- Pill 3: ~3.5 MB -->
+    <rect x="512" y="198" width="116" height="30" rx="15" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1" />
+    <text x="570" y="218" fill="#fde68a" font-size="13" font-weight="600" text-anchor="middle">~3.5 MB Exe</text>
+  </g>
+
+  <!-- Stylized mini flyout preview card on the right -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif">
+    <rect x="858" y="64" width="276" height="172" rx="18" fill="#0f172a" fill-opacity="0.68" stroke="#ffffff" stroke-opacity="0.15" stroke-width="1.2" />
+
+    <!-- Mini card header -->
+    <text x="880" y="94" fill="#f1f5f9" font-size="14" font-weight="600">Parlaklık</text>
+    <!-- Small theme color swatches matching app themes -->
+    <circle cx="1028" cy="89" r="4.5" fill="#0078d4" />
+    <circle cx="1044" cy="89" r="4.5" fill="#4cc2ff" />
+    <circle cx="1060" cy="89" r="4.5" fill="#e05780" />
+    <circle cx="1076" cy="89" r="4.5" fill="#2d8a4e" />
+    <circle cx="1092" cy="89" r="4.5" fill="#e06c38" />
+    <circle cx="1108" cy="89" r="4.5" fill="#0e8aa8" />
+
+    <!-- Display 1 row -->
+    <rect x="876" y="109" width="240" height="48" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1" />
+    <rect x="890" y="121" width="14" height="10" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.4" />
+    <line x1="894" y1="134" x2="900" y2="134" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round" />
+    <text x="912" y="130" fill="#e2e8f0" font-size="11.5" font-weight="600">Display 1</text>
+    <text x="1102" y="130" fill="#fde68a" font-size="11.5" font-weight="700" text-anchor="end">75%</text>
+    <!-- Slider 1 -->
+    <rect x="890" y="142" width="212" height="5" rx="2.5" fill="#334155" />
+    <rect x="890" y="142" width="159" height="5" rx="2.5" fill="url(#slider-warm)" />
+    <circle cx="1049" cy="144.5" r="6.5" fill="#ffffff" />
+    <circle cx="1049" cy="144.5" r="3.5" fill="#f59e0b" />
+
+    <!-- Display 2 row -->
+    <rect x="876" y="167" width="240" height="48" rx="10" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.07" stroke-width="1" />
+    <rect x="890" y="179" width="14" height="10" rx="2" fill="none" stroke="#94a3b8" stroke-width="1.4" />
+    <line x1="894" y1="192" x2="900" y2="192" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round" />
+    <text x="912" y="188" fill="#e2e8f0" font-size="11.5" font-weight="600">Display 2</text>
+    <text x="1102" y="188" fill="#7dd3fc" font-size="11.5" font-weight="700" text-anchor="end">45%</text>
+    <!-- Slider 2 -->
+    <rect x="890" y="200" width="212" height="5" rx="2.5" fill="#334155" />
+    <rect x="890" y="200" width="95" height="5" rx="2.5" fill="url(#slider-cool)" />
+    <circle cx="985" cy="202.5" r="6.5" fill="#ffffff" />
+    <circle cx="985" cy="202.5" r="3.5" fill="#38bdf8" />
+  </g>
+</svg>
