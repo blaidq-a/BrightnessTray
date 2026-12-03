@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="tr" class="page-osd">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OSD — BrightnessTray</title>
+    <link rel="stylesheet" href="/src/styles/fluent.css" />
+    <link rel="stylesheet" href="/src/styles/themes.css" />
+  </head>
+  <body class="page-osd">
+    <div
+      id="osd-capsule"
+      class="osd-capsule"
+      role="status"
+      aria-live="polite"
+      data-i18n-aria-label="osd.indicatorAria"
+      aria-label="Parlaklık göstergesi"
+    >
+      <span id="osd-icon" class="osd-capsule__icon"></span>
+      <div class="osd-capsule__track" aria-hidden="true">
+        <div id="osd-fill" class="osd-capsule__fill"></div>
+      </div>
+      <span id="osd-value" class="osd-capsule__value">0%</span>
+    </div>
+
+    <script type="module" src="/src/osd.ts"></script>
+  </body>
+</html>

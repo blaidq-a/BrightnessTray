@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="tr" class="page-settings">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ayarlar — BrightnessTray</title>
+    <link rel="stylesheet" href="/src/styles/fluent.css" />
+    <link rel="stylesheet" href="/src/styles/themes.css" />
+  </head>
+  <body class="page-settings">
+    <main class="settings-shell">
+      <header class="settings-header">
+        <h1 class="settings-header__title" data-i18n="common.settings">Ayarlar</h1>
+        <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+      </header>
+
+      <!-- Genel -->
+      <section class="settings-section" aria-labelledby="section-general">
+        <h2 id="section-general" class="settings-section__title" data-i18n="settings.sectionGeneral">
+          Genel
+        </h2>
+        <div class="settings-group">
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <label
+                for="setting-autostart"
+                class="setting-card__title"
+                data-i18n="settings.autostartTitle"
+                >Başlangıçta çalıştır</label
+              >
+              <span class="setting-card__desc" data-i18n="settings.autostartDesc"
+                >Windows oturumu açıldığında BrightnessTray otomatik olarak başlar</span
+              >
+            </div>
+            <div class="setting-card__control">
+              <label class="fluent-toggle">
+                <input
+                  id="setting-autostart"
+                  class="fluent-toggle__input"
+                  type="checkbox"
+                  role="switch"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <label
+                for="setting-language"
+                class="setting-card__title"
+                data-i18n="settings.languageTitle"
+                >Dil</label
+              >
+              <span class="setting-card__desc" data-i18n="settings.languageDesc"
+                >Uygulama arayüz dilini seçin</span
+              >
+            </div>
+            <div class="setting-card__control">
+              <select
+                id="setting-language"
+                class="fluent-select"
+                data-i18n-aria-label="settings.languageAria"
+                aria-label="Dil seçimi"
+              >
+                <option value="tr">Türkçe</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <label
+                for="setting-theme"
+                class="setting-card__title"
+                data-i18n="settings.themeTitle"
+                >Tema</label
+              >
+              <span class="setting-card__desc" data-i18n="settings.themeDesc"
+                >Uygulamanın renk görünümünü seçin</span
+              >
+            </div>
+            <div class="setting-card__control theme-control">
+              <div
+                id="theme-swatches"
+                class="theme-swatches"
+                role="radiogroup"
+                data-i18n-aria-label="settings.themeSwatchesAria"
+                aria-label="Tema renk önizlemeleri"
+              ></div>
+              <select
+                id="setting-theme"
+                class="fluent-select"
+                data-i18n-aria-label="settings.themeAria"
+                aria-label="Tema seçimi"
+              >
+                <option value="system" data-i18n="theme.system">Sistem varsayılanı</option>
+                <option value="light" data-i18n="theme.light">Açık</option>
+                <option value="dark" data-i18n="theme.dark">Koyu</option>
+                <option value="sakura" data-i18n="theme.sakura">Sakura</option>
+                <option value="forest" data-i18n="theme.forest">Orman</option>
+                <option value="sunset" data-i18n="theme.sunset">Gün batımı</option>
+                <option value="ocean" data-i18n="theme.ocean">Okyanus</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kontrol -->
+      <section class="settings-section" aria-labelledby="section-control">
+        <h2 id="section-control" class="settings-section__title" data-i18n="settings.sectionControl">
+          Kontrol
+        </h2>
+        <div class="settings-group">
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <label
+                for="setting-step"
+                class="setting-card__title"
+                data-i18n="settings.stepTitle"
+                >Adım büyüklüğü</label
+              >
+              <span class="setting-card__desc" data-i18n="settings.stepDesc"
+                >Kısayollar ve fare tekerleği ile her adımda değişim yüzdesi</span
+              >
+            </div>
+            <div class="setting-card__control">
+              <div id="step-control" class="step-control">
+                <input
+                  id="setting-step"
+                  class="fluent-slider"
+                  type="range"
+                  min="1"
+                  max="25"
+                  step="1"
+                  data-i18n-aria-label="settings.stepTitle"
+                  aria-label="Adım büyüklüğü"
+                />
+                <span id="setting-step-value" class="step-control__value">5%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <label
+                for="setting-scroll"
+                class="setting-card__title"
+                data-i18n="settings.scrollTitle"
+                >Tray ikonunda tekerlekle ayar</label
+              >
+              <span class="setting-card__desc" data-i18n="settings.scrollDesc"
+                >Görev çubuğu simgesi üzerinde fare tekerleği ile parlaklığı ayarla</span
+              >
+            </div>
+            <div class="setting-card__control">
+              <label class="fluent-toggle">
+                <input
+                  id="setting-scroll"
+                  class="fluent-toggle__input"
+                  type="checkbox"
+                  role="switch"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <label
+                for="setting-osd"
+                class="setting-card__title"
+                data-i18n="settings.osdTitle"
+                >OSD göster</label
+              >
+              <span class="setting-card__desc" data-i18n="settings.osdDesc"
+                >Parlaklık değiştiğinde ekranda küçük gösterge penceresi göster</span
+              >
+            </div>
+            <div class="setting-card__control">
+              <label class="fluent-toggle">
+                <input
+                  id="setting-osd"
+                  class="fluent-toggle__input"
+                  type="checkbox"
+                  role="switch"
+                />
+              </label>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <label
+                for="setting-power-controls"
+                class="setting-card__title"
+                data-i18n="settings.powerControlsTitle"
+                >Ekran açma/kapatma düğmelerini göster</label
+              >
+              <span class="setting-card__desc" data-i18n="settings.powerControlsDesc"
+                >Destekleyen ekranların ek kontrollerinde ekranı açma ve kapatma düğmelerini göster</span
+              >
+            </div>
+            <div class="setting-card__control">
+              <label class="fluent-toggle">
+                <input
+                  id="setting-power-controls"
+                  class="fluent-toggle__input"
+                  type="checkbox"
+                  role="switch"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Kısayollar -->
+      <section class="settings-section" aria-labelledby="section-hotkeys">
+        <div class="settings-section__head">
+          <h2
+            id="section-hotkeys"
+            class="settings-section__title"
+            data-i18n="settings.sectionHotkeys"
+          >
+            Kısayollar
+          </h2>
+        </div>
+        <div class="settings-group">
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <span class="setting-card__title" data-i18n="settings.hotkeyUpTitle"
+                >Parlaklık artır</span
+              >
+              <span class="setting-card__desc" data-i18n="settings.hotkeyUpDesc"
+                >Tüm ekranların parlaklığını artırmak için genel kısayol</span
+              >
+            </div>
+            <div class="setting-card__control">
+              <div class="hotkey-control">
+                <button
+                  id="hotkey-up"
+                  class="hotkey-box"
+                  type="button"
+                  data-i18n-aria-label="settings.hotkeyUpAria"
+                  aria-label="Parlaklık artır kısayolu"
+                ></button>
+                <button
+                  id="hotkey-up-clear"
+                  class="icon-btn"
+                  type="button"
+                  data-i18n-title="common.clear"
+                  data-i18n-aria-label="settings.hotkeyUpClearAria"
+                  title="Temizle"
+                  aria-label="Parlaklık artır kısayolunu temizle"
+                ></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-card">
+            <div class="setting-card__info">
+              <span class="setting-card__title" data-i18n="settings.hotkeyDownTitle"
+                >Parlaklık azalt</span
+              >
+              <span class="setting-card__desc" data-i18n="settings.hotkeyDownDesc"
+                >Tüm ekranların parlaklığını azaltmak için genel kısayol</span
+              >
+            </div>
+            <div class="setting-card__control">
+              <div class="hotkey-control">
+                <button
+                  id="hotkey-down"
+                  class="hotkey-box"
+                  type="button"
+                  data-i18n-aria-label="settings.hotkeyDownAria"
+                  aria-label="Parlaklık azalt kısayolu"
+                ></button>
+                <button
+                  id="hotkey-down-clear"
+                  class="icon-btn"
+                  type="button"
+                  data-i18n-title="common.clear"
+                  data-i18n-aria-label="settings.hotkeyDownClearAria"
+                  title="Temizle"
+                  aria-label="Parlaklık azalt kısayolunu temizle"
+                ></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="settings-section__hint" data-i18n="settings.hotkeysHint">
+          Kaydetmek için kutuya tıklayıp tuş kombinasyonuna basın. İptal için Esc, temizlemek için Backspace kullanın.
+        </p>
+      </section>
+
+      <!-- Monitörler -->
+      <section class="settings-section" aria-labelledby="section-monitors">
+        <div class="settings-section__head">
+          <h2
+            id="section-monitors"
+            class="settings-section__title"
+            data-i18n="settings.sectionMonitors"
+          >
+            Monitörler
+          </h2>
+          <button
+            id="btn-refresh-monitors"
+            class="fluent-btn fluent-btn--compact"
+            type="button"
+          ></button>
+        </div>
+        <div id="monitors-list" class="settings-group" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/settings.ts"></script>
+  </body>
+</html>

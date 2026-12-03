@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr" class="page-flyout">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parlaklık — BrightnessTray</title>
+    <link rel="stylesheet" href="/src/styles/fluent.css" />
+    <link rel="stylesheet" href="/src/styles/themes.css" />
+  </head>
+  <body class="page-flyout">
+    <main
+      id="flyout-panel"
+      class="flyout-panel"
+      data-i18n-aria-label="flyout.panelAria"
+      aria-label="Parlaklık denetimi"
+    >
+      <header class="flyout-header">
+        <h1 class="flyout-title" data-i18n="flyout.title">Parlaklık</h1>
+        <div class="flyout-actions">
+          <button
+            id="btn-refresh"
+            class="icon-btn"
+            type="button"
+            data-i18n-title="common.refresh"
+            data-i18n-aria-label="flyout.refreshAria"
+            title="Yenile"
+            aria-label="Ekranları yenile"
+          ></button>
+          <button
+            id="btn-settings"
+            class="icon-btn"
+            type="button"
+            data-i18n-title="common.settings"
+            data-i18n-aria-label="flyout.openSettingsAria"
+            title="Ayarlar"
+            aria-label="Ayarları aç"
+          ></button>
+        </div>
+      </header>
+
+      <section id="flyout-content" class="flyout-content" aria-live="polite"></section>
+
+      <footer class="flyout-footer">
+        <span id="footer-meta" class="flyout-footer__meta"></span>
+        <label class="fluent-toggle fluent-toggle--compact flyout-footer__link">
+          <span id="footer-link-label" class="flyout-footer__link-label"></span>
+          <input
+            id="toggle-link-all"
+            class="fluent-toggle__input"
+            type="checkbox"
+            role="switch"
+            data-i18n-aria-label="flyout.linkAllAria"
+            aria-label="Tüm ekranları bağla"
+          />
+        </label>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/flyout.ts"></script>
+  </body>
+</html>

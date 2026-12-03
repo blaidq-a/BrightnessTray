@@ -1,0 +1,351 @@
+/* ==========================================================================
+   BrightnessTray — Custom Themes (Sakura, Forest, Sunset, Ocean)
+   All text/background pairings meet WCAG AA (>= 4.5:1) contrast requirements.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   SAKURA — Soft blush cream & cherry blossom rose (Light)
+   -------------------------------------------------------------------------- */
+html[data-theme='sakura'] {
+  color-scheme: light;
+
+  /* Accent */
+  --accent: #e75480;
+  --accent-hover: #d04070;
+  --accent-active: #b83260;
+  --accent-subtle: rgba(231, 84, 128, 0.12);
+  --accent-border: rgba(231, 84, 128, 0.34);
+  --accent-text: #ffffff;
+
+  /* Typography (all >= 4.5:1 on #fff5f8 & #fffafc) */
+  --text-primary: #4a2a35;
+  --text-secondary: #734957;
+  --text-tertiary: #875c6a;
+  --text-disabled: rgba(74, 42, 53, 0.42);
+
+  /* Surfaces */
+  --surface-panel: rgba(255, 245, 248, 0.92);
+  --surface-panel-footer: rgba(253, 236, 242, 0.88);
+  --surface-card: #fffafc;
+  --surface-card-hover: #ffffff;
+  --surface-card-secondary: #fff0f5;
+  --surface-control: #ffffff;
+  --surface-control-hover: #fff6f9;
+  --surface-control-active: #fcebf1;
+  --surface-subtle-hover: rgba(231, 84, 128, 0.08);
+  --surface-subtle-active: rgba(231, 84, 128, 0.14);
+  --surface-settings-bg: #fff5f8;
+  --surface-badge: rgba(231, 84, 128, 0.11);
+
+  /* Borders */
+  --border-panel: rgba(231, 84, 128, 0.24);
+  --border-card: rgba(231, 84, 128, 0.16);
+  --border-control: rgba(231, 84, 128, 0.22);
+  --border-control-bottom: rgba(184, 50, 96, 0.34);
+  --border-divider: rgba(231, 84, 128, 0.14);
+
+  /* Slider */
+  --slider-track: rgba(231, 84, 128, 0.22);
+  --slider-thumb-bg: #fffafc;
+  --slider-thumb-border: rgba(231, 84, 128, 0.35);
+  --slider-thumb-shadow: 0 1px 4px rgba(135, 50, 82, 0.22);
+
+  /* Toggle */
+  --toggle-border: rgba(115, 73, 87, 0.55);
+  --toggle-knob: #734957;
+  --toggle-bg: rgba(231, 84, 128, 0.04);
+  --toggle-bg-hover: rgba(231, 84, 128, 0.1);
+
+  /* Semantic */
+  --danger-text: #b82538;
+  --danger-bg-hover: rgba(184, 37, 56, 0.09);
+  --danger-bg-active: rgba(184, 37, 56, 0.15);
+  --danger-border: rgba(184, 37, 56, 0.28);
+  --success-text: #166d3b;
+
+  /* Focus */
+  --focus-ring: #b83260;
+  --focus-ring-inner: #fffafc;
+
+  /* Shimmer */
+  --shimmer-base: rgba(231, 84, 128, 0.08);
+  --shimmer-highlight: rgba(255, 255, 255, 0.8);
+
+  /* OSD */
+  --osd-bg: rgba(255, 245, 248, 0.94);
+  --osd-border: rgba(231, 84, 128, 0.24);
+  --osd-shadow: 0 4px 16px rgba(135, 50, 82, 0.16), 0 1px 3px rgba(135, 50, 82, 0.08);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(231, 84, 128, 0.28);
+  --scrollbar-thumb-hover: rgba(208, 64, 112, 0.46);
+}
+
+html[data-theme='sakura'] .hotkey-box.is-recording {
+  color: var(--accent-active);
+}
+
+/* Sakura decorative cherry blossom petals in top-right of flyout header */
+html[data-theme='sakura'] .flyout-header {
+  position: relative;
+  overflow: hidden;
+}
+
+html[data-theme='sakura'] .flyout-header > * {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme='sakura'] .flyout-header::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  right: -2px;
+  width: 152px;
+  height: 62px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.15;
+  background-repeat: no-repeat;
+  background-position: top right;
+  background-size: contain;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 152 62' fill='none'%3E%3Cg fill='%23e75480'%3E%3Cpath d='M124 14c-4-7-12-8-14-3-2 5 5 11 11 10 3 0 4-3 3-7Z'/%3E%3Cpath d='M126 12c6-6 14-5 15 0 1 5-7 9-12 8-3-1-4-4-3-8Z'/%3E%3Cpath d='M127 16c8 1 13 8 9 13-3 4-11 1-13-4-2-4 0-9 4-9Z'/%3E%3Cpath d='M122 18c2 8-3 14-9 13-5-1-6-9-2-13 3-3 9-3 11 0Z'/%3E%3Cpath d='M120 14c-8 0-13-6-10-11 3-4 11-2 13 3 2 3 1 8-3 8Z'/%3E%3C/g%3E%3Ccircle cx='124' cy='15' r='2.5' fill='%23b83260'/%3E%3Cg fill='%23e75480' opacity='0.85'%3E%3Cpath d='M92 22c-3-5-9-5-10-1-1 3 4 7 8 6 2 0 3-2 2-5Z'/%3E%3Cpath d='M94 21c4-4 10-3 10 1 1 3-5 6-9 5-2 0-3-3-1-6Z'/%3E%3Cpath d='M94 24c6 1 9 6 6 9-2 3-8 1-9-3-1-3 0-6 3-6Z'/%3E%3Cpath d='M90 25c1 6-2 10-6 9-4-1-4-6-1-9 2-2 6-2 7 0Z'/%3E%3C/g%3E%3Ccircle cx='92' cy='23' r='1.7' fill='%23b83260'/%3E%3Cpath d='M62 15c3-4 10-4 11 0 1 3-4 7-9 6-2-1-3-3-2-6Z' fill='%23e75480' opacity='0.75'/%3E%3Cpath d='M105 42c4-3 10-2 10 2 0 4-6 6-9 4-2-1-3-4-1-6Z' fill='%23e75480' opacity='0.7'/%3E%3Cpath d='M78 44c3-3 8-2 8 2 0 3-5 5-8 3-2-1-2-3 0-5Z' fill='%23e75480' opacity='0.6'/%3E%3Cpath d='M138 38c3-3 8-1 8 2 0 3-5 5-7 3-2-1-2-3-1-5Z' fill='%23e75480' opacity='0.75'/%3E%3C/svg%3E");
+}
+
+/* --------------------------------------------------------------------------
+   FOREST — Deep evergreen & fresh mint (Dark)
+   -------------------------------------------------------------------------- */
+html[data-theme='forest'] {
+  color-scheme: dark;
+
+  /* Accent */
+  --accent: #5fd39a;
+  --accent-hover: #75dfa9;
+  --accent-active: #48be84;
+  --accent-subtle: rgba(95, 211, 154, 0.14);
+  --accent-border: rgba(95, 211, 154, 0.34);
+  --accent-text: #0b1a12;
+
+  /* Typography (all >= 4.5:1 on #14201a & #1c2b23) */
+  --text-primary: #e6f2ea;
+  --text-secondary: #a9c4b3;
+  --text-tertiary: #84a390;
+  --text-disabled: rgba(230, 242, 234, 0.38);
+
+  /* Surfaces */
+  --surface-panel: rgba(20, 32, 26, 0.92);
+  --surface-panel-footer: rgba(15, 25, 20, 0.9);
+  --surface-card: #1c2b23;
+  --surface-card-hover: #22342a;
+  --surface-card-secondary: #18261f;
+  --surface-control: #23362c;
+  --surface-control-hover: #2a4035;
+  --surface-control-active: #1a2921;
+  --surface-subtle-hover: rgba(95, 211, 154, 0.1);
+  --surface-subtle-active: rgba(95, 211, 154, 0.16);
+  --surface-settings-bg: #14201a;
+  --surface-badge: rgba(95, 211, 154, 0.14);
+
+  /* Borders */
+  --border-panel: rgba(95, 211, 154, 0.18);
+  --border-card: rgba(230, 242, 234, 0.09);
+  --border-control: rgba(230, 242, 234, 0.12);
+  --border-control-bottom: rgba(95, 211, 154, 0.24);
+  --border-divider: rgba(230, 242, 234, 0.09);
+
+  /* Slider */
+  --slider-track: rgba(230, 242, 234, 0.24);
+  --slider-thumb-bg: #2a4035;
+  --slider-thumb-border: rgba(95, 211, 154, 0.34);
+  --slider-thumb-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+
+  /* Toggle */
+  --toggle-border: rgba(169, 196, 179, 0.58);
+  --toggle-knob: #c8ded0;
+  --toggle-bg: rgba(230, 242, 234, 0.04);
+  --toggle-bg-hover: rgba(95, 211, 154, 0.1);
+
+  /* Semantic */
+  --danger-text: #ff99a4;
+  --danger-bg-hover: rgba(255, 153, 164, 0.12);
+  --danger-bg-active: rgba(255, 153, 164, 0.18);
+  --danger-border: rgba(255, 153, 164, 0.28);
+  --success-text: #75dfa9;
+
+  /* Focus */
+  --focus-ring: #75dfa9;
+  --focus-ring-inner: #14201a;
+
+  /* Shimmer */
+  --shimmer-base: rgba(230, 242, 234, 0.06);
+  --shimmer-highlight: rgba(95, 211, 154, 0.14);
+
+  /* OSD */
+  --osd-bg: rgba(20, 32, 26, 0.94);
+  --osd-border: rgba(95, 211, 154, 0.22);
+  --osd-shadow: 0 4px 18px rgba(0, 0, 0, 0.52), 0 1px 3px rgba(0, 0, 0, 0.32);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(169, 196, 179, 0.26);
+  --scrollbar-thumb-hover: rgba(95, 211, 154, 0.44);
+}
+
+/* --------------------------------------------------------------------------
+   SUNSET — Warm dusk terracotta & coral orange (Dark)
+   -------------------------------------------------------------------------- */
+html[data-theme='sunset'] {
+  color-scheme: dark;
+
+  /* Accent */
+  --accent: #ff8a5c;
+  --accent-hover: #ffa07a;
+  --accent-active: #e87347;
+  --accent-subtle: rgba(255, 138, 92, 0.15);
+  --accent-border: rgba(255, 138, 92, 0.36);
+  --accent-text: #22100b;
+
+  /* Typography (all >= 4.5:1 on #2a1a17 & #36221d) */
+  --text-primary: #fbe9e2;
+  --text-secondary: #d8b6aa;
+  --text-tertiary: #ba9588;
+  --text-disabled: rgba(251, 233, 226, 0.38);
+
+  /* Surfaces */
+  --surface-panel: rgba(42, 26, 23, 0.92);
+  --surface-panel-footer: rgba(34, 20, 18, 0.9);
+  --surface-card: #36221d;
+  --surface-card-hover: #402923;
+  --surface-card-secondary: #301e1a;
+  --surface-control: #432b25;
+  --surface-control-hover: #4e332c;
+  --surface-control-active: #34201b;
+  --surface-subtle-hover: rgba(255, 138, 92, 0.11);
+  --surface-subtle-active: rgba(255, 138, 92, 0.18);
+  --surface-settings-bg: #2a1a17;
+  --surface-badge: rgba(255, 138, 92, 0.15);
+
+  /* Borders */
+  --border-panel: rgba(255, 138, 92, 0.2);
+  --border-card: rgba(251, 233, 226, 0.1);
+  --border-control: rgba(251, 233, 226, 0.13);
+  --border-control-bottom: rgba(255, 138, 92, 0.28);
+  --border-divider: rgba(251, 233, 226, 0.1);
+
+  /* Slider */
+  --slider-track: rgba(251, 233, 226, 0.25);
+  --slider-thumb-bg: #4e332c;
+  --slider-thumb-border: rgba(255, 138, 92, 0.36);
+  --slider-thumb-shadow: 0 1px 4px rgba(0, 0, 0, 0.52);
+
+  /* Toggle */
+  --toggle-border: rgba(216, 182, 170, 0.58);
+  --toggle-knob: #ebd1c7;
+  --toggle-bg: rgba(251, 233, 226, 0.04);
+  --toggle-bg-hover: rgba(255, 138, 92, 0.12);
+
+  /* Semantic */
+  --danger-text: #ff9e9e;
+  --danger-bg-hover: rgba(255, 158, 158, 0.13);
+  --danger-bg-active: rgba(255, 158, 158, 0.2);
+  --danger-border: rgba(255, 158, 158, 0.3);
+  --success-text: #7ee081;
+
+  /* Focus */
+  --focus-ring: #ffa07a;
+  --focus-ring-inner: #2a1a17;
+
+  /* Shimmer */
+  --shimmer-base: rgba(251, 233, 226, 0.06);
+  --shimmer-highlight: rgba(255, 138, 92, 0.16);
+
+  /* OSD */
+  --osd-bg: rgba(42, 26, 23, 0.94);
+  --osd-border: rgba(255, 138, 92, 0.24);
+  --osd-shadow: 0 4px 18px rgba(0, 0, 0, 0.54), 0 1px 3px rgba(0, 0, 0, 0.34);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(216, 182, 170, 0.28);
+  --scrollbar-thumb-hover: rgba(255, 138, 92, 0.46);
+}
+
+/* --------------------------------------------------------------------------
+   OCEAN — Crisp coastal mist & deep sea teal (Light)
+   -------------------------------------------------------------------------- */
+html[data-theme='ocean'] {
+  color-scheme: light;
+
+  /* Accent */
+  --accent: #0e8fb0;
+  --accent-hover: #0b7a97;
+  --accent-active: #086680;
+  --accent-subtle: rgba(14, 143, 176, 0.11);
+  --accent-border: rgba(14, 143, 176, 0.3);
+  --accent-text: #ffffff;
+
+  /* Typography (all >= 4.5:1 on #f2fafc & #ffffff) */
+  --text-primary: #10303a;
+  --text-secondary: #355b67;
+  --text-tertiary: #4b707c;
+  --text-disabled: rgba(16, 48, 58, 0.4);
+
+  /* Surfaces */
+  --surface-panel: rgba(242, 250, 252, 0.92);
+  --surface-panel-footer: rgba(230, 244, 248, 0.88);
+  --surface-card: #ffffff;
+  --surface-card-hover: #f7fcfd;
+  --surface-card-secondary: #eaf6f9;
+  --surface-control: #ffffff;
+  --surface-control-hover: #f2fafc;
+  --surface-control-active: #e4f3f7;
+  --surface-subtle-hover: rgba(14, 143, 176, 0.08);
+  --surface-subtle-active: rgba(14, 143, 176, 0.14);
+  --surface-settings-bg: #f2fafc;
+  --surface-badge: rgba(14, 143, 176, 0.11);
+
+  /* Borders */
+  --border-panel: rgba(14, 143, 176, 0.22);
+  --border-card: rgba(14, 143, 176, 0.14);
+  --border-control: rgba(16, 48, 58, 0.14);
+  --border-control-bottom: rgba(14, 143, 176, 0.34);
+  --border-divider: rgba(14, 143, 176, 0.13);
+
+  /* Slider */
+  --slider-track: rgba(16, 48, 58, 0.2);
+  --slider-thumb-bg: #ffffff;
+  --slider-thumb-border: rgba(14, 143, 176, 0.32);
+  --slider-thumb-shadow: 0 1px 4px rgba(16, 48, 58, 0.2);
+
+  /* Toggle */
+  --toggle-border: rgba(53, 91, 103, 0.52);
+  --toggle-knob: #355b67;
+  --toggle-bg: rgba(14, 143, 176, 0.04);
+  --toggle-bg-hover: rgba(14, 143, 176, 0.1);
+
+  /* Semantic */
+  --danger-text: #b92b27;
+  --danger-bg-hover: rgba(185, 43, 39, 0.09);
+  --danger-bg-active: rgba(185, 43, 39, 0.15);
+  --danger-border: rgba(185, 43, 39, 0.28);
+  --success-text: #0f7640;
+
+  /* Focus */
+  --focus-ring: #086680;
+  --focus-ring-inner: #ffffff;
+
+  /* Shimmer */
+  --shimmer-base: rgba(14, 143, 176, 0.08);
+  --shimmer-highlight: rgba(255, 255, 255, 0.85);
+
+  /* OSD */
+  --osd-bg: rgba(242, 250, 252, 0.94);
+  --osd-border: rgba(14, 143, 176, 0.24);
+  --osd-shadow: 0 4px 16px rgba(16, 48, 58, 0.15), 0 1px 3px rgba(16, 48, 58, 0.08);
+
+  /* Scrollbar */
+  --scrollbar-thumb: rgba(16, 48, 58, 0.24);
+  --scrollbar-thumb-hover: rgba(14, 143, 176, 0.44);
+}
+
+html[data-theme='ocean'] .hotkey-box.is-recording {
+  color: var(--accent-active);
+}

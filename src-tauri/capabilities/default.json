@@ -1,0 +1,18 @@
+{
+  "identifier": "default",
+  "windows": [
+    "flyout",
+    "settings",
+    "osd"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-hide",
+    "core:window:allow-show",
+    "core:window:allow-set-size",
+    "core:window:allow-set-position",
+    "core:window:allow-start-dragging",
+    "core:event:default",
+    "autostart:default"
+  ]
+}
