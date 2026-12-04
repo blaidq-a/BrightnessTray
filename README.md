@@ -122,10 +122,13 @@ En güncel sürümü [Releases](https://github.com/blaidq-a/BrightnessTray/relea
 
 | Dosya | Tür | Açıklama |
 | :--- | :--- | :--- |
-| `BrightnessTray_0.2.0_x64-portable.exe` | Taşınabilir | Tek dosya, kurulum ve WebView2 gerektirmez |
+| `BrightnessTray_0.2.0_x64-setup.exe` | Kurulum *(önerilen)* | Yönetici izni istemez; Başlat menüsü kısayolu ve kaldırma desteği. Eski `v0.1.0` kurulumunun üzerine kurulur |
+| `BrightnessTray_0.2.0_x64-portable.exe` | Taşınabilir | Tek dosya, kurulum gerektirmez |
+
+Hiçbiri WebView2 gerektirmez.
 
 > [!NOTE]
-> Kurulum paketi yoktur. Exe'yi kalıcı bir klasöre (ör. `%LOCALAPPDATA%\BrightnessTray\`) koyup oradan çalıştırın; **Başlangıçta çalıştır** seçeneği exe'nin o anki konumunu kaydeder. Eski Tauri/WebView2 sürümü (`v0.1.0`, ~150 MB RAM) [Releases](https://github.com/blaidq-a/BrightnessTray/releases) sayfasında durmaktadır.
+> Taşınabilir sürümde exe'yi kalıcı bir klasöre koyup oradan çalıştırın; **Başlangıçta çalıştır** seçeneği exe'nin o anki konumunu kaydeder. Eski Tauri/WebView2 sürümü (`v0.1.0`, ~150 MB RAM) [Releases](https://github.com/blaidq-a/BrightnessTray/releases) sayfasında durmaktadır.
 
 1. İndirdiğiniz `.exe` dosyasını çalıştırın.
 2. Uygulama sistem tepsisinde güneş simgesi olarak açılır.
@@ -187,7 +190,11 @@ Node.js veya WebView2 gerekmez.
 cargo build --release
 ```
 
-Derleme çıktısı tek dosyadır: `target/release/brightness-tray.exe`. Kurulum paketi (NSIS) şu an üretilmiyor.
+Çıktı: `target/release/brightness-tray.exe`. Kurulum paketi için [NSIS 3](https://nsis.sourceforge.io/) ile:
+
+```powershell
+makensis /DVERSION=0.2.0 installer\installer.nsi
+```
 
 ### Proje Yapısı
 
@@ -235,9 +242,12 @@ A lightweight Windows system tray app to adjust external monitor brightness over
 
 Get the latest release from [GitHub Releases](https://github.com/blaidq-a/BrightnessTray/releases/latest):
 
-- `BrightnessTray_0.2.0_x64-portable.exe` — Single portable executable; no installer and no WebView2 needed.
+- `BrightnessTray_0.2.0_x64-setup.exe` — Per-user installer (**recommended**, no admin rights): Start menu shortcut, uninstaller, upgrades a v0.1.0 install in place
+- `BrightnessTray_0.2.0_x64-portable.exe` — Single portable executable
 
-> **Note:** Put the exe in a permanent folder before enabling **Run at startup** (it registers the exe's current path). The old Tauri/WebView2 build (`v0.1.0`, ~150 MB RAM) is still available on the Releases page.
+Neither needs WebView2.
+
+> **Note:** With the portable exe, put it in a permanent folder before enabling **Run at startup** (it registers the exe's current path). The old Tauri/WebView2 build (`v0.1.0`, ~150 MB RAM) is still available on the Releases page.
 
 > **SmartScreen notice:** Binaries are unsigned, so Windows SmartScreen may show a warning on first run. Click **More info → Run anyway** to continue.
 
@@ -279,7 +289,7 @@ Prerequisites: **Rust (stable, MSVC)**. No Node.js or WebView2 needed.
 cargo build --release
 ```
 
-Output: a single `target/release/brightness-tray.exe` (no installer is produced right now).
+Output: `target/release/brightness-tray.exe`. Installer (NSIS 3): `makensis /DVERSION=0.2.0 installer\installer.nsi`.
 
 **Project layout:** `ui/` holds the Slint UI (`flyout`, `settings`, shared `common` components/themes); `src/` holds the Rust code (`app` window/tray wiring, `osd` native layered OSD window, `tray`, `hotkeys`, `autostart`, `placement`, `theme`, `i18n`, `settings`, `monitors` for DDC/CI & WMI, `worker` per-monitor threads, `tray_scroll`). The old web UI is kept in `docs/legacy-ui/` for reference.
 
