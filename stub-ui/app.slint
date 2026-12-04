@@ -1,0 +1,64 @@
+export struct MonitorRow {
+    id: string, name: string, brightness: int, has-contrast: bool, contrast: int,
+    has-volume: bool, volume: int, supports-power: bool,
+}
+export struct MonitorEntry { id: string, default-name: string, custom-name: string, hidden: bool }
+export global Theme {
+    in property <bool> dark;
+    in property <color> bg;
+    in property <color> surface;
+    in property <color> surface-alt;
+    in property <color> text;
+    in property <color> text-dim;
+    in property <color> accent;
+    in property <color> accent-text;
+    in property <color> border;
+    in property <color> track;
+}
+export global I18n {
+    in property <int> rev;
+    pure callback tr(string, int) -> string;
+    public pure function t(key: string) -> string { return self.tr(key, self.rev); }
+}
+export component FlyoutWindow inherits Window {
+    width: 360px;
+    height: 300px;
+    no-frame: true;
+    always-on-top: true;
+    background: transparent;
+    in property <[MonitorRow]> monitors;
+    in property <bool> loading;
+    in property <bool> link-all;
+    in property <int> master;
+    in property <bool> show-power;
+    in property <int> step;
+    callback set-brightness(string, int);
+    callback set-contrast(string, int);
+    callback set-volume(string, int);
+    callback set-all(int);
+    callback set-power(string, bool);
+    callback open-settings();
+    callback refresh();
+    callback close();
+}
+export component SettingsWindow inherits Window {
+    width: 720px;
+    height: 560px;
+    in-out property <int> step;
+    in-out property <string> hotkey-up;
+    in-out property <string> hotkey-down;
+    in-out property <bool> link-all;
+    in-out property <bool> scroll-enabled;
+    in-out property <bool> show-osd;
+    in-out property <bool> show-power-controls;
+    in-out property <bool> autostart;
+    in-out property <string> theme;
+    in-out property <string> language;
+    in property <[MonitorEntry]> monitors;
+    in property <string> hotkey-error;
+    callback changed();
+    callback set-name(string, string);
+    callback set-hidden(string, bool);
+    callback recording(bool);
+    callback refresh-monitors();
+}

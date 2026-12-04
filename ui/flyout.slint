@@ -1,0 +1,747 @@
+import {
+    MonitorRow, Theme, ThemeSync, I18n,
+    SunIcon, MonitorIcon, LaptopIcon, ContrastIcon, VolumeIcon,
+    PowerIcon, RefreshIcon, SettingsIcon, ChevronIcon, LinkIcon,
+    IconButton, FluentButton, FluentSlider, FluentToggle
+} from "common.slint";
+
+component SakuraHeaderPetals inherits Rectangle {
+    width: 152px;
+    height: 62px;
+    opacity: 0.15;
+
+    // Main cherry blossom (5 petals)
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 152;
+        viewbox-height: 62;
+        fill: #e75480;
+        commands: "M 124 14 c -4 -7 -12 -8 -14 -3 c -2 5 5 11 11 10 c 3 0 4 -3 3 -7 Z M 126 12 c 6 -6 14 -5 15 0 c 1 5 -7 9 -12 8 c -3 -1 -4 -4 -3 -8 Z M 127 16 c 8 1 13 8 9 13 c -3 4 -11 1 -13 -4 c -2 -4 0 -9 4 -9 Z M 122 18 c 2 8 -3 14 -9 13 c -5 -1 -6 -9 -2 -13 c 3 -3 9 -3 11 0 Z M 120 14 c -8 0 -13 -6 -10 -11 c 3 -4 11 -2 13 3 c 2 3 1 8 -3 8 Z";
+    }
+
+    // Main blossom center
+    Rectangle {
+        x: 121.5px;
+        y: 12.5px;
+        width: 5px;
+        height: 5px;
+        border-radius: 2.5px;
+        background: #b83260;
+    }
+
+    // Secondary blossom
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 152;
+        viewbox-height: 62;
+        fill: #e75480;
+        opacity: 0.85;
+        commands: "M 92 22 c -3 -5 -9 -5 -10 -1 c -1 3 4 7 8 6 c 2 0 3 -2 2 -5 Z M 94 21 c 4 -4 10 -3 10 1 c 1 3 -5 6 -9 5 c -2 0 -3 -3 -1 -6 Z M 94 24 c 6 1 9 6 6 9 c -2 3 -8 1 -9 -3 c -1 -3 0 -6 3 -6 Z M 90 25 c 1 6 -2 10 -6 9 c -4 -1 -4 -6 -1 -9 c 2 -2 6 -2 7 0 Z";
+    }
+
+    // Secondary blossom center
+    Rectangle {
+        x: 90.3px;
+        y: 21.3px;
+        width: 3.4px;
+        height: 3.4px;
+        border-radius: 1.7px;
+        background: #b83260;
+    }
+
+    // Floating petals
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 152;
+        viewbox-height: 62;
+        fill: #e75480;
+        opacity: 0.72;
+        commands: "M 62 15 c 3 -4 10 -4 11 0 c 1 3 -4 7 -9 6 c -2 -1 -3 -3 -2 -6 Z M 105 42 c 4 -3 10 -2 10 2 c 0 4 -6 6 -9 4 c -2 -1 -3 -4 -1 -6 Z M 78 44 c 3 -3 8 -2 8 2 c 0 3 -5 5 -8 3 c -2 -1 -2 -3 0 -5 Z M 138 38 c 3 -3 8 -1 8 2 c 0 3 -5 5 -7 3 c -2 -1 -2 -3 -1 -5 Z";
+    }
+}
+
+component SkeletonCard inherits Rectangle {
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.border-card;
+    background: Theme.surface;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 12px;
+
+        Rectangle {
+            width: 56%;
+            height: 13px;
+            border-radius: 4px;
+            background: Theme.shimmer-base;
+        }
+
+        Rectangle {
+            width: 100%;
+            height: 10px;
+            border-radius: 5px;
+            background: Theme.shimmer-base;
+        }
+    }
+}
+
+component MasterCard inherits Rectangle {
+    in property <int> value;
+    in property <int> step;
+    callback adjusted(int);
+
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.accent-border;
+    background: Theme.accent-subtle;
+
+    VerticalLayout {
+        padding-top: 11px;
+        padding-bottom: 11px;
+        padding-left: 13px;
+        padding-right: 13px;
+        spacing: 6px;
+
+        HorizontalLayout {
+            spacing: 8px;
+            height: 20px;
+
+            Rectangle {
+                width: 18px;
+                SunIcon {
+                    x: 0px;
+                    y: (parent.height - self.height) / 2;
+                    icon-size: 18px;
+                    icon-color: Theme.accent;
+                }
+            }
+
+            Text {
+                text: I18n.t("flyout.allDisplays");
+                color: Theme.text;
+                font-size: 15px;
+                font-weight: 600;
+                vertical-alignment: center;
+                overflow: elide;
+                horizontal-stretch: 1;
+            }
+        }
+
+        HorizontalLayout {
+            spacing: 10px;
+
+            master-slider := FluentSlider {
+                horizontal-stretch: 1;
+                minimum: 0;
+                maximum: 100;
+                value: root.value;
+                wheel-step: root.step;
+                adjusted(v) => { root.adjusted(v); }
+            }
+
+            Text {
+                width: 42px;
+                text: master-slider.display-value + "%";
+                color: Theme.text;
+                font-size: 15px;
+                font-weight: 600;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+            }
+        }
+    }
+}
+
+component DisplayCard inherits Rectangle {
+    in property <MonitorRow> monitor;
+    in property <bool> show-power;
+    in property <int> step;
+    callback brightness(int);
+    callback contrast(int);
+    callback volume(int);
+    callback power(bool);
+
+    private property <bool> has-power: root.show-power && root.monitor.supports-power;
+    private property <bool> has-extras: root.monitor.has-contrast || root.monitor.has-volume || root.has-power;
+    private property <bool> expanded: false;
+
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.border-card;
+    background: card-ta.has-hover ? Theme.card-hover : Theme.surface;
+    animate background { duration: 120ms; easing: ease-out; }
+
+    card-ta := TouchArea {}
+
+    VerticalLayout {
+        padding-top: 11px;
+        padding-bottom: 11px;
+        padding-left: 13px;
+        padding-right: 13px;
+        spacing: 6px;
+
+        // Card header: icon + monitor name + optional expand chevron
+        HorizontalLayout {
+            spacing: 8px;
+            height: 26px;
+
+            HorizontalLayout {
+                horizontal-stretch: 1;
+                spacing: 8px;
+
+                Rectangle {
+                    width: 18px;
+                    if root.monitor.is-wmi: LaptopIcon {
+                        x: 0px;
+                        y: (parent.height - self.height) / 2;
+                        icon-size: 18px;
+                        icon-color: Theme.text-dim;
+                    }
+                    if !root.monitor.is-wmi: MonitorIcon {
+                        x: 0px;
+                        y: (parent.height - self.height) / 2;
+                        icon-size: 18px;
+                        icon-color: Theme.text-dim;
+                    }
+                }
+
+                Text {
+                    text: root.monitor.name;
+                    color: Theme.text;
+                    font-size: 15px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+            }
+
+            if root.has-extras: IconButton {
+                size: 26px;
+                clicked => { root.expanded = !root.expanded; }
+
+                ChevronIcon {
+                    x: (parent.width - self.width) / 2;
+                    y: (parent.height - self.height) / 2;
+                    icon-size: 18px;
+                    up: root.expanded;
+                    icon-color: parent.hovered ? Theme.text : Theme.text-dim;
+                }
+            }
+        }
+
+        // Primary brightness slider row
+        HorizontalLayout {
+            spacing: 10px;
+
+            b-slider := FluentSlider {
+                horizontal-stretch: 1;
+                minimum: 0;
+                maximum: 100;
+                value: root.monitor.brightness;
+                wheel-step: root.step;
+                adjusted(v) => { root.brightness(v); }
+            }
+
+            Text {
+                width: 42px;
+                text: b-slider.display-value + "%";
+                color: Theme.text;
+                font-size: 15px;
+                font-weight: 600;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+            }
+        }
+
+        // Expandable extra controls (contrast, volume, power buttons)
+        if root.has-extras && root.expanded: VerticalLayout {
+            padding-top: 4px;
+            spacing: 8px;
+
+            // Top divider
+            Rectangle {
+                height: 1px;
+                background: Theme.border-divider;
+            }
+
+            Rectangle { height: 1px; }
+
+            if root.monitor.has-contrast: VerticalLayout {
+                spacing: 2px;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    height: 18px;
+
+                    Rectangle {
+                        width: 14px;
+                        ContrastIcon {
+                            x: 0px;
+                            y: (parent.height - self.height) / 2;
+                            icon-size: 14px;
+                            icon-color: Theme.text-dim;
+                        }
+                    }
+
+                    Text {
+                        text: I18n.t("flyout.contrast");
+                        color: Theme.text-dim;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+
+                    c-slider := FluentSlider {
+                        horizontal-stretch: 1;
+                        minimum: 0;
+                        maximum: 100;
+                        value: root.monitor.contrast;
+                        wheel-step: root.step;
+                        adjusted(v) => { root.contrast(v); }
+                    }
+
+                    Text {
+                        width: 42px;
+                        text: c-slider.display-value + "%";
+                        color: Theme.text;
+                        font-size: 15px;
+                        font-weight: 600;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            if root.monitor.has-volume: VerticalLayout {
+                spacing: 2px;
+
+                HorizontalLayout {
+                    spacing: 6px;
+                    height: 18px;
+
+                    Rectangle {
+                        width: 14px;
+                        VolumeIcon {
+                            x: 0px;
+                            y: (parent.height - self.height) / 2;
+                            icon-size: 14px;
+                            muted: v-slider.display-value <= 0;
+                            icon-color: Theme.text-dim;
+                        }
+                    }
+
+                    Text {
+                        text: I18n.t("flyout.volume");
+                        color: Theme.text-dim;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                HorizontalLayout {
+                    spacing: 10px;
+
+                    v-slider := FluentSlider {
+                        horizontal-stretch: 1;
+                        minimum: 0;
+                        maximum: 100;
+                        value: root.monitor.volume;
+                        wheel-step: root.step;
+                        adjusted(v) => { root.volume(v); }
+                    }
+
+                    Text {
+                        width: 42px;
+                        text: v-slider.display-value + "%";
+                        color: Theme.text;
+                        font-size: 15px;
+                        font-weight: 600;
+                        horizontal-alignment: right;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+
+            if root.has-power: HorizontalLayout {
+                padding-top: 4px;
+                spacing: 8px;
+
+                FluentButton {
+                    horizontal-stretch: 1;
+                    compact: true;
+                    clicked => { root.power(false); }
+
+                    Rectangle {
+                        width: 14px;
+                        PowerIcon {
+                            x: 0px;
+                            y: (parent.height - self.height) / 2;
+                            icon-size: 14px;
+                            icon-color: Theme.text;
+                        }
+                    }
+
+                    Text {
+                        text: I18n.t("flyout.turnOff");
+                        color: Theme.text;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                FluentButton {
+                    horizontal-stretch: 1;
+                    compact: true;
+                    clicked => { root.power(true); }
+
+                    Rectangle {
+                        width: 14px;
+                        PowerIcon {
+                            x: 0px;
+                            y: (parent.height - self.height) / 2;
+                            icon-size: 14px;
+                            icon-color: Theme.text;
+                        }
+                    }
+
+                    Text {
+                        text: I18n.t("flyout.turnOn");
+                        color: Theme.text;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component FlyoutWindow inherits Window {
+    // Required binding contract
+    in property <[MonitorRow]> monitors;
+    in property <bool> loading;
+    in property <bool> link-all;
+    in property <int> master;
+    in property <bool> show-power;
+    in property <int> step;
+    callback set-brightness(string, int);
+    callback set-contrast(string, int);
+    callback set-volume(string, int);
+    callback set-all(int);
+    callback set-power(string, bool);
+    callback open-settings();
+    callback refresh();
+    callback close();
+
+    // Extended wired state
+    in property <int> total-monitors: 0;
+    in property <string> display-count-many;
+    callback toggle-link-all(bool);
+
+    title: I18n.t("flyout.windowTitle");
+    default-font-family: "Segoe UI";
+    width: 360px;
+    private property <length> header-height: 52px;
+    private property <length> footer-height: 48px;
+    private property <length> body-height: min(520px, cards.preferred-height);
+    private property <length> content-height: clamp(root.header-height + root.body-height + root.footer-height, 110px, 640px);
+    preferred-height: root.content-height;
+    min-height: root.content-height;
+    max-height: root.content-height;
+    no-frame: true;
+    always-on-top: true;
+    // Opaque background; Windows 11 DWM handles rounded corners and drop shadow natively.
+    // Bumped by Rust on every show: forces a full repaint of a re-shown window.
+    in property <int> repaint-tick;
+    background: root.repaint-tick >= 0 ? Theme.bg : Theme.bg.darker(0.01);
+    forward-focus: keys;
+
+    ThemeSync {}
+
+    keys := FocusScope {
+        capture-key-pressed(event) => {
+            if event.text == Key.Escape {
+                root.close();
+                return accept;
+            }
+            return reject;
+        }
+
+        VerticalLayout {
+            spacing: 0px;
+
+            // Header
+            Rectangle {
+                height: root.header-height;
+                clip: true;
+
+                if Theme.theme-name == "sakura": SakuraHeaderPetals {
+                    x: parent.width - 150px;
+                    y: -4px;
+                }
+
+                HorizontalLayout {
+                    padding-top: 12px;
+                    padding-right: 13px;
+                    padding-bottom: 8px;
+                    padding-left: 16px;
+                    spacing: 8px;
+
+                    Text {
+                        text: I18n.t("flyout.title");
+                        color: Theme.text;
+                        font-size: 20px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 2px;
+
+                        IconButton {
+                            size: 30px;
+                            enabled: !root.loading;
+                            clicked => { root.refresh(); }
+
+                            RefreshIcon {
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                icon-size: 18px;
+                                icon-color: parent.hovered ? Theme.text : Theme.text-dim;
+                            }
+                        }
+
+                        IconButton {
+                            size: 30px;
+                            clicked => { root.open-settings(); }
+
+                            SettingsIcon {
+                                x: (parent.width - self.width) / 2;
+                                y: (parent.height - self.height) / 2;
+                                icon-size: 18px;
+                                icon-color: parent.hovered ? Theme.text : Theme.text-dim;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Scrollable cards content
+            Rectangle {
+                height: root.body-height;
+                clip: true;
+
+                flick := Flickable {
+                    width: parent.width;
+                    height: parent.height;
+                    viewport-width: parent.width;
+                    viewport-height: cards.preferred-height;
+
+                    cards := VerticalLayout {
+                        width: parent.width;
+                        padding-top: 2px;
+                        padding-left: 13px;
+                        padding-right: 13px;
+                        padding-bottom: 12px;
+                        spacing: 8px;
+
+                        // Loading skeletons (2 cards matching flyout.ts)
+                        if root.loading: VerticalLayout {
+                            spacing: 8px;
+                            SkeletonCard {}
+                            SkeletonCard {}
+                        }
+
+                        // Empty state: no monitors detected or all hidden
+                        if !root.loading && root.monitors.length == 0: Rectangle {
+                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: Theme.border-card;
+                            background: Theme.surface-alt;
+
+                            VerticalLayout {
+                                padding-top: 26px;
+                                padding-bottom: 26px;
+                                padding-left: 16px;
+                                padding-right: 16px;
+                                spacing: 10px;
+                                alignment: center;
+
+                                HorizontalLayout {
+                                    alignment: center;
+                                    MonitorIcon {
+                                        icon-size: 28px;
+                                        icon-color: Theme.text-tertiary;
+                                    }
+                                }
+
+                                Text {
+                                    text: root.total-monitors > 0
+                                        ? I18n.t("flyout.allHidden")
+                                        : I18n.t("flyout.noDisplays");
+                                    color: Theme.text-dim;
+                                    font-size: 13px;
+                                    horizontal-alignment: center;
+                                    wrap: word-wrap;
+                                }
+
+                                HorizontalLayout {
+                                    alignment: center;
+                                    FluentButton {
+                                        clicked => {
+                                            if root.total-monitors > 0 {
+                                                root.open-settings();
+                                            } else {
+                                                root.refresh();
+                                            }
+                                        }
+
+                                        Text {
+                                            text: root.total-monitors > 0
+                                                ? I18n.t("flyout.openSettings")
+                                                : I18n.t("common.refresh");
+                                            color: Theme.text;
+                                            font-size: 13px;
+                                            vertical-alignment: center;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Master "All displays" card when link-all is enabled
+                        if !root.loading && root.link-all && root.monitors.length > 0: MasterCard {
+                            value: root.master;
+                            step: root.step;
+                            adjusted(v) => { root.set-all(v); }
+                        }
+
+                        // Per-monitor cards
+                        for monitor in (root.loading ? [] : root.monitors): DisplayCard {
+                            monitor: monitor;
+                            show-power: root.show-power;
+                            step: root.step;
+                            brightness(v) => { root.set-brightness(monitor.id, v); }
+                            contrast(v) => { root.set-contrast(monitor.id, v); }
+                            volume(v) => { root.set-volume(monitor.id, v); }
+                            power(on) => { root.set-power(monitor.id, on); }
+                        }
+                    }
+                }
+
+                // Thin overlay scrollbar thumb only when content overflows
+                if cards.preferred-height > flick.height && flick.height > 0px: Rectangle {
+                    x: parent.width - 5px;
+                    y: 4px + (-flick.viewport-y / max(1px, cards.preferred-height - flick.height))
+                        * max(0px, parent.height - 8px - max(24px, parent.height * (flick.height / cards.preferred-height)));
+                    width: 3px;
+                    height: max(24px, parent.height * (flick.height / cards.preferred-height));
+                    border-radius: 1.5px;
+                    background: Theme.track;
+                }
+            }
+
+            // Footer
+            Rectangle {
+                height: root.footer-height;
+                background: Theme.panel-footer;
+
+                Rectangle {
+                    x: 0px;
+                    y: 0px;
+                    width: parent.width;
+                    height: 1px;
+                    background: Theme.border-divider;
+                }
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 8px;
+
+                    Text {
+                        horizontal-stretch: 1;
+                        text: root.loading
+                            ? I18n.t("flyout.searchingDisplays")
+                            : root.monitors.length == 0
+                                ? I18n.t("flyout.displayCountZero")
+                                : root.monitors.length == 1
+                                    ? I18n.t("flyout.displayCountOne")
+                                    : root.display-count-many;
+                        color: Theme.text-dim;
+                        font-size: 14px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        Rectangle {
+                            horizontal-stretch: 0;
+                            width: link-label-row.preferred-width;
+
+                            link-label-row := HorizontalLayout {
+                                spacing: 5px;
+
+                                Rectangle {
+                                    width: 14px;
+                                    LinkIcon {
+                                        x: 0px;
+                                        y: (parent.height - self.height) / 2;
+                                        icon-size: 14px;
+                                        icon-color: Theme.text-dim;
+                                    }
+                                }
+
+                                Text {
+                                    text: I18n.t("flyout.linkAll");
+                                    color: Theme.text-dim;
+                                    font-size: 14px;
+                                    vertical-alignment: center;
+                                }
+                            }
+
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.toggle-link-all(!root.link-all); }
+                            }
+                        }
+
+                        Rectangle {
+                            width: 40px;
+                            FluentToggle {
+                                x: 0px;
+                                y: (parent.height - self.height) / 2;
+                                checked: root.link-all;
+                                toggled(v) => { root.toggle-link-all(v); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            border-width: 1px;
+            border-color: Theme.border;
+            border-radius: 8px;
+        }
+    }
+}

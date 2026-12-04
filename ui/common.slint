@@ -1,0 +1,760 @@
+import { Palette } from "std-widgets.slint";
+
+export struct MonitorRow {
+    id: string,
+    name: string,
+    brightness: int,
+    has-contrast: bool,
+    contrast: int,
+    has-volume: bool,
+    volume: int,
+    supports-power: bool,
+    is-wmi: bool,
+}
+
+export struct MonitorEntry {
+    id: string,
+    default-name: string,
+    custom-name: string,
+    hidden: bool,
+    is-wmi: bool,
+}
+
+export global Theme {
+    // Required binding contract properties
+    in property <bool> dark;
+    in property <color> bg: #f3f3f3;
+    in property <color> surface: #ffffffb8;
+    in property <color> surface-alt: #f9f9f98f;
+    in property <color> text: #000000e4;
+    in property <color> text-dim: #0000009b;
+    in property <color> accent: #0067c0;
+    in property <color> accent-text: #ffffff;
+    in property <color> border: #7575753d;
+    in property <color> track: #00000038;
+
+    // Extended Fluent / custom theme tokens (matching fluent.css & themes.css)
+    in property <string> theme-name: "light";
+    in property <color> panel-footer: #ebebebb8;
+    in property <color> card-hover: #ffffffe0;
+    in property <color> control: #ffffffbf;
+    in property <color> control-hover: #f9f9f9e6;
+    in property <color> control-active: #f5f5f5a6;
+    in property <color> subtle-hover: #0000000b;
+    in property <color> subtle-active: #00000006;
+    in property <color> badge: #0000000e;
+    in property <color> text-tertiary: #00000072;
+    in property <color> accent-hover: #005fb8;
+    in property <color> accent-active: #00529e;
+    in property <color> accent-subtle: #0067c01a;
+    in property <color> accent-border: #0067c047;
+    in property <color> recording-text: #0067c0;
+    in property <color> border-card: #00000010;
+    in property <color> border-control: #00000017;
+    in property <color> border-control-bottom: #00000038;
+    in property <color> border-divider: #00000011;
+    in property <color> thumb-bg: #ffffff;
+    in property <color> thumb-border: #00000029;
+    in property <color> toggle-border: #00000073;
+    in property <color> toggle-knob: #0000009e;
+    in property <color> toggle-bg: #00000005;
+    in property <color> toggle-bg-hover: #0000000e;
+    in property <color> danger-text: #c42b1c;
+    in property <color> success-text: #0f7b0f;
+    in property <color> shimmer-base: #0000000e;
+
+    // Opaque, color-key-safe OSD tokens
+    in property <color> osd-bg: #f3f3f3;
+    in property <color> osd-border: #d6d6d6;
+    in property <color> osd-text: #1a1a1a;
+    in property <color> osd-track: #c4c4c4;
+
+    changed dark => { Palette.color-scheme = self.dark ? ColorScheme.dark : ColorScheme.light; }
+}
+
+export global I18n {
+    in property <int> rev;
+    pure callback tr(string, int) -> string;
+    public pure function t(key: string) -> string { return self.tr(key, self.rev); }
+}
+
+export component ThemeSync inherits Rectangle {
+    width: 0px;
+    height: 0px;
+    init => { Palette.color-scheme = Theme.dark ? ColorScheme.dark : ColorScheme.light; }
+}
+
+export component Label inherits Text {
+    color: Theme.text;
+    font-size: 13px;
+    vertical-alignment: center;
+}
+
+// ============================================================================
+// Ported Legacy SVG Icons (20x20 viewBox, stroke-width 1.5, round caps/joins)
+// ============================================================================
+
+export component SunIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 16px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 13.25 10 A 3.25 3.25 0 1 0 6.75 10 A 3.25 3.25 0 1 0 13.25 10 M 10 2.5 L 10 4.25 M 10 15.75 L 10 17.5 M 2.5 10 L 4.25 10 M 15.75 10 L 17.5 10 M 4.7 4.7 L 5.94 5.94 M 14.06 14.06 L 15.3 15.3 M 15.3 4.7 L 14.06 5.94 M 5.94 14.06 L 4.7 15.3";
+    }
+}
+
+export component MonitorIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 16px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 4 3.25 L 16 3.25 A 1.75 1.75 0 0 1 17.75 5 L 17.75 12 A 1.75 1.75 0 0 1 16 13.75 L 4 13.75 A 1.75 1.75 0 0 1 2.25 12 L 2.25 5 A 1.75 1.75 0 0 1 4 3.25 Z M 7.25 16.75 L 12.75 16.75 M 10 13.75 L 10 16.75";
+    }
+}
+
+export component LaptopIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 16px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 5 3.75 L 15 3.75 A 1.5 1.5 0 0 1 16.5 5.25 L 16.5 11.5 A 1.5 1.5 0 0 1 15 13 L 5 13 A 1.5 1.5 0 0 1 3.5 11.5 L 3.5 5.25 A 1.5 1.5 0 0 1 5 3.75 Z M 2 15.5 L 18 15.5";
+    }
+}
+
+export component ContrastIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 14px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        fill: root.icon-color;
+        commands: "M 10 3.25 A 6.75 6.75 0 0 1 10 16.75 Z";
+    }
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 16.75 10 A 6.75 6.75 0 1 0 3.25 10 A 6.75 6.75 0 1 0 16.75 10 M 10 3.25 L 10 16.75";
+    }
+}
+
+export component VolumeIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 14px;
+    in property <bool> muted: false;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: root.muted
+            ? "M 3.25 8 L 3.25 12 L 6.1 12 L 9.75 15 L 9.75 5 L 6.1 8 L 3.25 8 Z M 13 8 L 17 12 M 17 8 L 13 12"
+            : "M 3.25 8 L 3.25 12 L 6.1 12 L 9.75 15 L 9.75 5 L 6.1 8 L 3.25 8 Z M 12.75 7.75 A 3.5 3.5 0 0 1 12.75 12.25 M 15 5.5 A 6.5 6.5 0 0 1 15 14.5";
+    }
+}
+
+export component PowerIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text;
+    in property <length> icon-size: 14px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 10 2.75 L 10 9 M 6.25 4.75 A 6.25 6.25 0 1 0 13.75 4.75";
+    }
+}
+
+export component RefreshIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 16px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 16.25 10 A 6.25 6.25 0 1 1 14.65 5.82 M 16.25 3.5 L 16.25 6.75 L 13 6.75";
+    }
+}
+
+export component SettingsIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 16px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 12.5 10 A 2.5 2.5 0 1 0 7.5 10 A 2.5 2.5 0 1 0 12.5 10 M 8.56 3.1 a 1.5 1.5 0 0 1 2.88 0 l 0.23 0.95 a 5.8 5.8 0 0 1 1.38 0.57 l 0.84 -0.51 a 1.5 1.5 0 0 1 2.04 2.04 l -0.51 0.84 c 0.25 0.43 0.44 0.9 0.57 1.38 l 0.95 0.23 a 1.5 1.5 0 0 1 0 2.88 l -0.95 0.23 a 5.8 5.8 0 0 1 -0.57 1.38 l 0.51 0.84 a 1.5 1.5 0 0 1 -2.04 2.04 l -0.84 -0.51 a 5.8 5.8 0 0 1 -1.38 0.57 l -0.23 0.95 a 1.5 1.5 0 0 1 -2.88 0 l -0.23 -0.95 a 5.8 5.8 0 0 1 -1.38 -0.57 l -0.84 0.51 a 1.5 1.5 0 0 1 -2.04 -2.04 l 0.51 -0.84 a 5.8 5.8 0 0 1 -0.57 -1.38 l -0.95 -0.23 a 1.5 1.5 0 0 1 0 -2.88 l 0.95 -0.23 c 0.13 -0.48 0.32 -0.95 0.57 -1.38 l -0.51 -0.84 a 1.5 1.5 0 0 1 2.04 -2.04 l 0.84 0.51 c 0.43 -0.25 0.9 -0.44 1.38 -0.57 l 0.23 -0.95 Z";
+    }
+}
+
+export component ChevronIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 16px;
+    in property <bool> up: false;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: root.up
+            ? "M 5.25 12.25 L 10 7.5 L 14.75 12.25"
+            : "M 5.25 7.75 L 10 12.5 L 14.75 7.75";
+    }
+}
+
+export component LinkIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 14px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 8.5 11.5 L 11.5 8.5 M 10.75 6.5 L 12.25 5 A 2.65 2.65 0 0 1 16 8.75 L 14.5 10.25 M 9.25 13.5 L 7.75 15 A 2.65 2.65 0 0 1 4 11.25 L 5.5 9.75";
+    }
+}
+
+export component ClearIcon inherits Rectangle {
+    in property <color> icon-color: Theme.text-dim;
+    in property <length> icon-size: 16px;
+    width: root.icon-size;
+    height: root.icon-size;
+
+    Path {
+        width: 100%;
+        height: 100%;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 20;
+        viewbox-height: 20;
+        stroke: root.icon-color;
+        stroke-width: 1.5px;
+        stroke-line-cap: round;
+        stroke-line-join: round;
+        commands: "M 6 6 L 14 14 M 14 6 L 6 14";
+    }
+}
+
+// ============================================================================
+// Custom Fluent Design Controls (matching fluent.css & screenshots)
+// ============================================================================
+
+export component IconButton inherits Rectangle {
+    in property <length> size: 30px;
+    in property <bool> enabled: true;
+    out property <bool> hovered: ta.has-hover && root.enabled;
+    out property <bool> pressed: ta.pressed && root.enabled;
+    callback clicked();
+
+    width: root.size;
+    height: root.size;
+    border-radius: 4px;
+    background: root.pressed ? Theme.subtle-active
+        : root.hovered ? Theme.subtle-hover
+        : transparent;
+    opacity: root.enabled ? 1.0 : 0.42;
+    animate background { duration: 100ms; easing: ease-out; }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    @children
+}
+
+export component FluentButton inherits Rectangle {
+    in property <bool> compact: false;
+    in property <bool> enabled: true;
+    out property <bool> hovered: ta.has-hover && root.enabled;
+    out property <bool> pressed: ta.pressed && root.enabled;
+    callback clicked();
+
+    min-height: root.compact ? 28px : 32px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Theme.border-control;
+    background: root.pressed ? Theme.control-active
+        : root.hovered ? Theme.control-hover
+        : Theme.control;
+    opacity: root.enabled ? 1.0 : 0.45;
+    clip: true;
+    animate background { duration: 100ms; easing: ease-out; }
+
+    // Subtle Fluent bottom bevel line
+    Rectangle {
+        x: 1px;
+        y: parent.height - 1px;
+        width: parent.width - 2px;
+        height: 1px;
+        background: Theme.border-control-bottom;
+    }
+
+    ta := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        padding-left: root.compact ? 10px : 12px;
+        padding-right: root.compact ? 10px : 12px;
+        padding-top: root.compact ? 3px : 5px;
+        padding-bottom: root.compact ? 3px : 5px;
+        spacing: 6px;
+        alignment: center;
+        @children
+    }
+}
+
+export component FluentSlider inherits Rectangle {
+    in property <int> minimum: 0;
+    in property <int> maximum: 100;
+    in property <int> value: 0;
+    in property <int> wheel-step: 5;
+    out property <int> display-value: root.current;
+    callback adjusted(int);
+
+    private property <int> current: clamp(root.value, root.minimum, root.maximum);
+    private property <bool> dragging: false;
+    private property <float> span: max(1, root.maximum - root.minimum);
+    private property <float> ratio: clamp((root.current - root.minimum) / root.span, 0.0, 1.0);
+
+    changed value => {
+        if !root.dragging {
+            root.current = clamp(root.value, root.minimum, root.maximum);
+        }
+    }
+
+    private property <length> thumb-radius: 10px;
+
+    function update-from-x(mx: length) {
+        let usable = max(1px, root.width - 2 * root.thumb-radius);
+        let r = clamp((mx - root.thumb-radius) / usable, 0.0, 1.0);
+        let next = clamp(round(root.minimum + r * root.span), root.minimum, root.maximum);
+        if next != root.current {
+            root.current = next;
+            root.adjusted(next);
+        }
+    }
+
+    height: 24px;
+    min-width: 60px;
+
+    // Unfilled track (4px pill)
+    Rectangle {
+        x: 0px;
+        y: (parent.height - self.height) / 2;
+        width: parent.width;
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.track;
+    }
+
+    // Filled accent track
+    Rectangle {
+        x: 0px;
+        y: (parent.height - self.height) / 2;
+        width: root.thumb-cx;
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.accent;
+    }
+
+    // Accent center with the theme-colored Fluent thumb ring
+    private property <length> thumb-size: ta.pressed ? 21px : ta.has-hover ? 22px : 2 * root.thumb-radius;
+    private property <length> dot-size: ta.pressed ? 10px : ta.has-hover ? 14px : 12px;
+    private property <length> thumb-cx: root.thumb-radius + (root.width - 2 * root.thumb-radius) * root.ratio;
+
+    Rectangle {
+        x: root.thumb-cx - self.width / 2;
+        y: (parent.height - self.height) / 2;
+        width: root.thumb-size;
+        height: root.thumb-size;
+        border-radius: self.width / 2;
+        background: Theme.thumb-bg;
+        border-width: 1px;
+        border-color: Theme.thumb-border;
+        drop-shadow-color: Theme.dark ? #00000066 : #00000028;
+        drop-shadow-offset-y: 1px;
+        drop-shadow-blur: 3px;
+        animate width, height { duration: 110ms; easing: ease-out; }
+
+        Rectangle {
+            x: (parent.width - self.width) / 2;
+            y: (parent.height - self.height) / 2;
+            width: root.dot-size;
+            height: root.dot-size;
+            border-radius: self.width / 2;
+            background: ta.pressed ? Theme.accent-active
+                : ta.has-hover ? Theme.accent-hover
+                : Theme.accent;
+            animate width, height, background { duration: 110ms; easing: ease-out; }
+        }
+    }
+
+    ta := TouchArea {
+        width: parent.width;
+        height: parent.height;
+        mouse-cursor: pointer;
+
+        pointer-event(event) => {
+            if event.button == PointerEventButton.left {
+                if event.kind == PointerEventKind.down {
+                    root.dragging = true;
+                    root.update-from-x(self.mouse-x);
+                } else if event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel {
+                    root.dragging = false;
+                }
+            }
+        }
+
+        moved => {
+            if self.pressed {
+                root.update-from-x(self.mouse-x);
+            }
+        }
+
+        scroll-event(event) => {
+            if event.delta-y == 0px { return reject; }
+            let step = clamp(root.wheel-step, 1, 25);
+            let next = clamp(root.current + (event.delta-y > 0px ? step : -step), root.minimum, root.maximum);
+            if next != root.current {
+                root.current = next;
+                root.adjusted(next);
+            }
+            return accept;
+        }
+    }
+}
+
+export component FluentToggle inherits Rectangle {
+    in-out property <bool> checked: false;
+    in property <bool> compact: false;
+    callback toggled(bool);
+
+    private property <length> track-w: root.compact ? 34px : 40px;
+    private property <length> track-h: root.compact ? 18px : 20px;
+    private property <length> knob-h: root.compact ? 10px : 12px;
+    private property <length> knob-w: ta.pressed ? (root.knob-h + 3px) : root.knob-h;
+
+    width: root.track-w;
+    height: root.track-h;
+    border-radius: root.track-h / 2;
+    border-width: 1px;
+    border-color: root.checked
+        ? (ta.has-hover ? Theme.accent-hover : Theme.accent)
+        : Theme.toggle-border;
+    background: root.checked
+        ? (ta.has-hover ? Theme.accent-hover : Theme.accent)
+        : (ta.has-hover ? Theme.toggle-bg-hover : Theme.toggle-bg);
+    animate background, border-color { duration: 140ms; easing: ease-out; }
+
+    Rectangle {
+        x: root.checked ? (parent.width - self.width - 4px) : 4px;
+        y: (parent.height - self.height) / 2;
+        width: root.knob-w;
+        height: root.knob-h;
+        border-radius: root.knob-h / 2;
+        background: root.checked ? Theme.accent-text : Theme.toggle-knob;
+        animate x, width, background { duration: 140ms; easing: ease-out; }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled(root.checked);
+        }
+    }
+}
+
+export component FluentSelect inherits Rectangle {
+    in property <[string]> model;
+    in-out property <int> current-index: 0;
+    callback selected(int);
+
+    min-width: 156px;
+    height: 32px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Theme.border-control;
+    background: ta.pressed ? Theme.control-active
+        : ta.has-hover ? Theme.control-hover
+        : Theme.control;
+    clip: true;
+    animate background { duration: 100ms; easing: ease-out; }
+
+    Rectangle {
+        x: 1px;
+        y: parent.height - 1px;
+        width: parent.width - 2px;
+        height: 1px;
+        background: Theme.border-control-bottom;
+    }
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 8px;
+        alignment: space-between;
+
+        Text {
+            text: root.current-index >= 0 && root.current-index < root.model.length
+                ? root.model[root.current-index] : "";
+            color: Theme.text;
+            font-size: 13px;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+
+        Rectangle {
+            width: 14px;
+            ChevronIcon {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                icon-size: 14px;
+                icon-color: Theme.text-dim;
+            }
+        }
+    }
+
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { popup.show(); }
+    }
+
+    popup := PopupWindow {
+        x: 0px;
+        y: root.height + 4px;
+        width: root.width;
+
+        Rectangle {
+            width: root.width;
+            background: Theme.bg;
+            border-radius: 6px;
+            border-width: 1px;
+            border-color: Theme.border-control;
+            drop-shadow-color: Theme.dark ? #00000070 : #00000024;
+            drop-shadow-offset-y: 4px;
+            drop-shadow-blur: 12px;
+
+            VerticalLayout {
+                padding: 4px;
+                spacing: 2px;
+
+                for item[idx] in root.model: Rectangle {
+                    height: 30px;
+                    border-radius: 4px;
+                    background: item-ta.pressed ? Theme.subtle-active
+                        : (item-ta.has-hover || idx == root.current-index) ? Theme.subtle-hover
+                        : transparent;
+
+                    if idx == root.current-index: Rectangle {
+                        x: 2px;
+                        y: (parent.height - self.height) / 2;
+                        width: 3px;
+                        height: 16px;
+                        border-radius: 1.5px;
+                        background: Theme.accent;
+                    }
+
+                    Text {
+                        x: 10px;
+                        width: parent.width - 18px;
+                        height: parent.height;
+                        text: item;
+                        color: Theme.text;
+                        font-size: 13px;
+                        font-weight: idx == root.current-index ? 600 : 400;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+
+                    item-ta := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => {
+                            root.current-index = idx;
+                            root.selected(idx);
+                            popup.close();
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component FluentTextInput inherits Rectangle {
+    in property <string> stored-text;
+    in property <string> placeholder;
+    callback edited(string);
+    callback accepted(string);
+
+    height: 32px;
+    border-radius: 4px;
+    border-width: 1px;
+    border-color: Theme.border-control;
+    background: input.has-focus ? Theme.card-hover
+        : hover-ta.has-hover ? Theme.control-hover
+        : Theme.control;
+    clip: true;
+
+    hover-ta := TouchArea {
+        mouse-cursor: text;
+        clicked => { input.focus(); }
+    }
+
+    // Placeholder
+    if input.text.is-empty && !root.placeholder.is-empty: Text {
+        x: 10px;
+        width: parent.width - 20px;
+        height: parent.height;
+        text: root.placeholder;
+        color: Theme.text-tertiary;
+        font-size: 13px;
+        vertical-alignment: center;
+        overflow: elide;
+    }
+
+    input := TextInput {
+        x: 10px;
+        y: 0px;
+        width: parent.width - 20px;
+        height: parent.height;
+        text: root.stored-text;
+        color: Theme.text;
+        font-size: 13px;
+        vertical-alignment: center;
+        single-line: true;
+        selection-background-color: Theme.accent;
+        selection-foreground-color: Theme.accent-text;
+
+        edited => { root.edited(self.text); }
+        accepted => { root.accepted(self.text); }
+    }
+
+    changed stored-text => {
+        if !input.has-focus {
+            input.text = root.stored-text;
+        }
+    }
+
+    // Bottom accent / control line
+    Rectangle {
+        x: 0px;
+        y: parent.height - (input.has-focus ? 2px : 1px);
+        width: parent.width;
+        height: input.has-focus ? 2px : 1px;
+        background: input.has-focus ? Theme.accent : Theme.border-control-bottom;
+    }
+}

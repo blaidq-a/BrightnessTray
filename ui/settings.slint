@@ -1,0 +1,723 @@
+import {
+    MonitorEntry, Theme, ThemeSync, I18n,
+    MonitorIcon, LaptopIcon, RefreshIcon, ClearIcon,
+    IconButton, FluentButton, FluentSlider, FluentToggle, FluentSelect, FluentTextInput
+} from "common.slint";
+
+component SettingCard inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    in property <length> card-height: 66px;
+
+    min-height: root.card-height;
+    border-radius: 6px;
+    border-width: 1px;
+    border-color: Theme.border-card;
+    background: Theme.surface;
+
+    HorizontalLayout {
+        padding-top: 13px;
+        padding-bottom: 13px;
+        padding-left: 17px;
+        padding-right: 17px;
+        spacing: 16px;
+
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 2px;
+            alignment: center;
+
+            Text {
+                text: root.title;
+                color: Theme.text;
+                font-size: 14px;
+                font-weight: 400;
+                wrap: word-wrap;
+            }
+
+            if !root.description.is-empty: Text {
+                text: root.description;
+                color: Theme.text-dim;
+                font-size: 12px;
+                font-weight: 400;
+                wrap: word-wrap;
+            }
+        }
+
+        VerticalLayout {
+            horizontal-stretch: 0;
+            alignment: center;
+
+            HorizontalLayout {
+                @children
+            }
+        }
+    }
+}
+
+component HotkeyRecorder inherits HorizontalLayout {
+    in property <string> shortcut;
+    callback recording(bool);
+    callback saved(string);
+
+    spacing: 6px;
+    horizontal-stretch: 0;
+
+    recorder := FocusScope {
+        private property <bool> active: false;
+
+        width: 176px;
+        height: 32px;
+        focus-on-click: false;
+        focus-on-tab-navigation: false;
+
+        pure function key-name(key: string) -> string {
+            if key == Key.UpArrow { return "Up"; }
+            if key == Key.DownArrow { return "Down"; }
+            if key == Key.LeftArrow { return "Left"; }
+            if key == Key.RightArrow { return "Right"; }
+            if key == Key.PageUp { return "PageUp"; }
+            if key == Key.PageDown { return "PageDown"; }
+            if key == Key.F1 { return "F1"; }
+            if key == Key.F2 { return "F2"; }
+            if key == Key.F3 { return "F3"; }
+            if key == Key.F4 { return "F4"; }
+            if key == Key.F5 { return "F5"; }
+            if key == Key.F6 { return "F6"; }
+            if key == Key.F7 { return "F7"; }
+            if key == Key.F8 { return "F8"; }
+            if key == Key.F9 { return "F9"; }
+            if key == Key.F10 { return "F10"; }
+            if key == Key.F11 { return "F11"; }
+            if key == Key.F12 { return "F12"; }
+            if key == Key.F13 { return "F13"; }
+            if key == Key.F14 { return "F14"; }
+            if key == Key.F15 { return "F15"; }
+            if key == Key.F16 { return "F16"; }
+            if key == Key.F17 { return "F17"; }
+            if key == Key.F18 { return "F18"; }
+            if key == Key.F19 { return "F19"; }
+            if key == Key.F20 { return "F20"; }
+            if key == Key.F21 { return "F21"; }
+            if key == Key.F22 { return "F22"; }
+            if key == Key.F23 { return "F23"; }
+            if key == Key.F24 { return "F24"; }
+            let upper = key.to-uppercase();
+            if upper.character-count == 1 && ((upper >= "A" && upper <= "Z") || (upper >= "0" && upper <= "9")) {
+                return upper;
+            }
+            return "";
+        }
+
+        public function stop() {
+            if self.active {
+                self.active = false;
+                root.recording(false);
+            }
+        }
+
+        focus-lost => { self.stop(); }
+
+        key-pressed(event) => {
+            if !self.active { return reject; }
+            if event.text == Key.Escape {
+                self.stop();
+            } else if event.text == Key.Backspace {
+                root.saved("");
+                self.stop();
+            } else {
+                let key = self.key-name(event.text);
+                if !key.is-empty {
+                    root.saved((event.modifiers.control ? "Ctrl+" : "")
+                        + (event.modifiers.alt ? "Alt+" : "")
+                        + (event.modifiers.shift ? "Shift+" : "")
+                        + (event.modifiers.meta ? "Win+" : "") + key);
+                    self.stop();
+                }
+            }
+            return accept;
+        }
+
+        Rectangle {
+            width: parent.width;
+            height: parent.height;
+            border-radius: 4px;
+            border-width: 1px;
+            border-color: recorder.active ? Theme.accent : Theme.border-control;
+            background: recorder.active ? Theme.accent-subtle
+                : box-ta.has-hover ? Theme.control-hover
+                : Theme.control;
+            clip: true;
+            animate background, border-color { duration: 110ms; easing: ease-out; }
+
+            Rectangle {
+                x: 0px;
+                y: parent.height - (recorder.active ? 2px : 1px);
+                width: parent.width;
+                height: recorder.active ? 2px : 1px;
+                background: recorder.active ? Theme.accent : Theme.border-control-bottom;
+            }
+
+            Text {
+                width: parent.width;
+                height: parent.height;
+                text: recorder.active ? I18n.t("settings.hotkeyRecording")
+                    : root.shortcut.is-empty ? I18n.t("settings.hotkeyEmpty") : root.shortcut;
+                color: recorder.active ? Theme.recording-text
+                    : root.shortcut.is-empty ? Theme.text-tertiary : Theme.text;
+                font-size: 13px;
+                font-weight: (recorder.active || !root.shortcut.is-empty) ? 600 : 400;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+
+            box-ta := TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    if recorder.active {
+                        recorder.stop();
+                    } else {
+                        recorder.focus();
+                        recorder.active = true;
+                        root.recording(true);
+                    }
+                }
+            }
+        }
+    }
+
+    Rectangle {
+        width: 30px;
+        height: 32px;
+
+        IconButton {
+            x: 0px;
+            y: (parent.height - self.height) / 2;
+            size: 30px;
+            enabled: !root.shortcut.is-empty;
+            clicked => {
+                recorder.stop();
+                root.saved("");
+            }
+
+            ClearIcon {
+                x: (parent.width - self.width) / 2;
+                y: (parent.height - self.height) / 2;
+                icon-size: 16px;
+                icon-color: parent.hovered ? Theme.text : Theme.text-dim;
+            }
+        }
+    }
+}
+
+export component SettingsWindow inherits Window {
+    // Required binding contract
+    in-out property <int> step: 5;
+    in-out property <string> hotkey-up;
+    in-out property <string> hotkey-down;
+    in-out property <bool> link-all;
+    in-out property <bool> scroll-enabled;
+    in-out property <bool> show-osd;
+    in-out property <bool> show-power-controls;
+    in-out property <bool> autostart;
+    in-out property <string> theme: "system";
+    in-out property <string> language: "tr";
+    in property <[MonitorEntry]> monitors;
+    in property <string> hotkey-error;
+    callback changed();
+    callback set-name(string, string);
+    callback set-hidden(string, bool);
+    callback recording(bool);
+    callback refresh-monitors();
+
+    // Extended wired state
+    in property <string> save-status;
+    in property <int> save-status-kind: 0; // 0=hidden, 1=neutral, 2=success, 3=error
+
+    private property <[string]> theme-values: ["system", "light", "dark", "sakura", "forest", "sunset", "ocean"];
+
+    title: I18n.t("settings.windowTitle");
+    icon: @image-url("../icons/32x32.png");
+    default-font-family: "Segoe UI";
+    width: 720px;
+    height: 560px;
+    // Bumped by Rust on every show: forces a full repaint of a re-shown window.
+    in property <int> repaint-tick;
+    background: root.repaint-tick >= 0 ? Theme.bg : Theme.bg.darker(0.01);
+
+    ThemeSync {}
+
+    Rectangle {
+        width: parent.width;
+        height: parent.height;
+        background: Theme.bg;
+
+        flick := Flickable {
+            width: parent.width;
+            height: parent.height;
+            viewport-width: parent.width;
+            viewport-height: shell.preferred-height;
+
+            shell := VerticalLayout {
+                x: max(0px, (parent.width - min(parent.width, 720px)) / 2);
+                width: min(parent.width, 720px);
+                padding-top: 24px;
+                padding-left: 28px;
+                padding-right: 28px;
+                padding-bottom: 40px;
+                spacing: 24px;
+
+                // Header
+                HorizontalLayout {
+                    height: 36px;
+                    spacing: 16px;
+
+                    Text {
+                        text: I18n.t("common.settings");
+                        color: Theme.text;
+                        font-size: 26px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+
+                    if root.save-status-kind > 0 && !root.save-status.is-empty: Text {
+                        text: root.save-status;
+                        color: root.save-status-kind == 2 ? Theme.success-text
+                            : root.save-status-kind == 3 ? Theme.danger-text
+                            : Theme.text-dim;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                // Section 1: General
+                VerticalLayout {
+                    spacing: 8px;
+
+                    Text {
+                        text: I18n.t("settings.sectionGeneral");
+                        color: Theme.text;
+                        font-size: 14px;
+                        font-weight: 600;
+                        min-height: 20px;
+                    }
+
+                    VerticalLayout {
+                        spacing: 4px;
+
+                        SettingCard {
+                            title: I18n.t("settings.autostartTitle");
+                            description: I18n.t("settings.autostartDesc");
+
+                            FluentToggle {
+                                checked: root.autostart;
+                                toggled(v) => {
+                                    root.autostart = v;
+                                    root.changed();
+                                }
+                            }
+                        }
+
+                        SettingCard {
+                            title: I18n.t("settings.languageTitle");
+                            description: I18n.t("settings.languageDesc");
+
+                            FluentSelect {
+                                width: 156px;
+                                model: ["Türkçe", "English"];
+                                current-index: root.language == "en" ? 1 : 0;
+                                selected(idx) => {
+                                    root.language = idx == 1 ? "en" : "tr";
+                                    root.changed();
+                                }
+                            }
+                        }
+
+                        SettingCard {
+                            title: I18n.t("settings.themeTitle");
+                            description: I18n.t("settings.themeDesc");
+
+                            FluentSelect {
+                                width: 161px;
+                                model: [
+                                    I18n.t("theme.system"),
+                                    I18n.t("theme.light"),
+                                    I18n.t("theme.dark"),
+                                    I18n.t("theme.sakura"),
+                                    I18n.t("theme.forest"),
+                                    I18n.t("theme.sunset"),
+                                    I18n.t("theme.ocean"),
+                                ];
+                                current-index: root.theme == "light" ? 1
+                                    : root.theme == "dark" ? 2
+                                    : root.theme == "sakura" ? 3
+                                    : root.theme == "forest" ? 4
+                                    : root.theme == "sunset" ? 5
+                                    : root.theme == "ocean" ? 6 : 0;
+                                selected(idx) => {
+                                    root.theme = root.theme-values[idx];
+                                    root.changed();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Section 2: Control
+                VerticalLayout {
+                    spacing: 8px;
+
+                    Text {
+                        text: I18n.t("settings.sectionControl");
+                        color: Theme.text;
+                        font-size: 14px;
+                        font-weight: 600;
+                        min-height: 20px;
+                    }
+
+                    VerticalLayout {
+                        spacing: 4px;
+
+                        SettingCard {
+                            title: I18n.t("settings.stepTitle");
+                            description: I18n.t("settings.stepDesc");
+
+                            HorizontalLayout {
+                                width: 210px;
+                                spacing: 12px;
+
+                                step-slider := FluentSlider {
+                                    horizontal-stretch: 1;
+                                    minimum: 1;
+                                    maximum: 25;
+                                    value: root.step;
+                                    wheel-step: 1;
+                                    adjusted(v) => {
+                                        root.step = v;
+                                        root.changed();
+                                    }
+                                }
+
+                                Text {
+                                    width: 34px;
+                                    text: step-slider.display-value + "%";
+                                    color: Theme.text;
+                                    font-size: 13px;
+                                    font-weight: 600;
+                                    horizontal-alignment: right;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+
+                        SettingCard {
+                            title: I18n.t("settings.scrollTitle");
+                            description: I18n.t("settings.scrollDesc");
+
+                            FluentToggle {
+                                checked: root.scroll-enabled;
+                                toggled(v) => {
+                                    root.scroll-enabled = v;
+                                    root.changed();
+                                }
+                            }
+                        }
+
+                        SettingCard {
+                            title: I18n.t("settings.osdTitle");
+                            description: I18n.t("settings.osdDesc");
+
+                            FluentToggle {
+                                checked: root.show-osd;
+                                toggled(v) => {
+                                    root.show-osd = v;
+                                    root.changed();
+                                }
+                            }
+                        }
+
+                        SettingCard {
+                            title: I18n.t("settings.powerControlsTitle");
+                            description: I18n.t("settings.powerControlsDesc");
+
+                            FluentToggle {
+                                checked: root.show-power-controls;
+                                toggled(v) => {
+                                    root.show-power-controls = v;
+                                    root.changed();
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Section 3: Shortcuts
+                VerticalLayout {
+                    spacing: 8px;
+
+                    Text {
+                        text: I18n.t("settings.sectionHotkeys");
+                        color: Theme.text;
+                        font-size: 14px;
+                        font-weight: 600;
+                        min-height: 20px;
+                    }
+
+                    VerticalLayout {
+                        spacing: 4px;
+
+                        SettingCard {
+                            title: I18n.t("settings.hotkeyUpTitle");
+                            card-height: 68px;
+                            description: I18n.t("settings.hotkeyUpDesc");
+
+                            HotkeyRecorder {
+                                shortcut: root.hotkey-up;
+                                recording(active) => { root.recording(active); }
+                                saved(value) => {
+                                    root.hotkey-up = value;
+                                    root.changed();
+                                }
+                            }
+                        }
+
+                        SettingCard {
+                            title: I18n.t("settings.hotkeyDownTitle");
+                            card-height: 68px;
+                            description: I18n.t("settings.hotkeyDownDesc");
+
+                            HotkeyRecorder {
+                                shortcut: root.hotkey-down;
+                                recording(active) => { root.recording(active); }
+                                saved(value) => {
+                                    root.hotkey-down = value;
+                                    root.changed();
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        text: I18n.t("settings.hotkeysHint");
+                        color: Theme.text-tertiary;
+                        font-size: 12px;
+                        min-height: 17px;
+                        wrap: word-wrap;
+                    }
+
+                    if !root.hotkey-error.is-empty: Text {
+                        text: root.hotkey-error;
+                        color: Theme.danger-text;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+                }
+
+                // Section 4: Displays
+                VerticalLayout {
+                    spacing: 8px;
+
+                    HorizontalLayout {
+                        spacing: 12px;
+
+                        Text {
+                            text: I18n.t("settings.sectionMonitors");
+                            color: Theme.text;
+                            font-size: 14px;
+                            font-weight: 600;
+                            min-height: 20px;
+                            vertical-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+
+                        FluentButton {
+                            compact: true;
+                            clicked => { root.refresh-monitors(); }
+
+                            Rectangle {
+                                width: 14px;
+                                height: 14px;
+                                RefreshIcon {
+                                    x: 0px;
+                                    y: 0px;
+                                    icon-size: 14px;
+                                    icon-color: Theme.text;
+                                }
+                            }
+
+                            Text {
+                                text: I18n.t("common.refresh");
+                                color: Theme.text;
+                                font-size: 12px;
+                                vertical-alignment: center;
+                            }
+                        }
+                    }
+
+                    VerticalLayout {
+                        spacing: 4px;
+
+                        if root.monitors.length == 0: Rectangle {
+                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: Theme.border-card;
+                            background: Theme.surface-alt;
+
+                            VerticalLayout {
+                                padding-top: 20px;
+                                padding-bottom: 20px;
+                                padding-left: 17px;
+                                padding-right: 17px;
+
+                                Text {
+                                    text: I18n.t("settings.noMonitorsDetected");
+                                    color: Theme.text-dim;
+                                    font-size: 13px;
+                                    horizontal-alignment: center;
+                                }
+                            }
+                        }
+
+                        for entry in root.monitors: Rectangle {
+                            min-height: 63px;
+                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: Theme.border-card;
+                            background: Theme.surface;
+
+                            HorizontalLayout {
+                                padding-top: 12px;
+                                padding-bottom: 12px;
+                                padding-left: 17px;
+                                padding-right: 17px;
+                                spacing: 14px;
+
+                                // Left metadata: icon + hardware name + DDC/CI or WMI badge
+                                HorizontalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 10px;
+
+                                    Rectangle {
+                                        width: 18px;
+                                        if entry.is-wmi: LaptopIcon {
+                                            x: 0px;
+                                            y: (parent.height - self.height) / 2;
+                                            icon-size: 18px;
+                                            icon-color: Theme.text-dim;
+                                        }
+                                        if !entry.is-wmi: MonitorIcon {
+                                            x: 0px;
+                                            y: (parent.height - self.height) / 2;
+                                            icon-size: 18px;
+                                            icon-color: Theme.text-dim;
+                                        }
+                                    }
+
+                                    VerticalLayout {
+                                        horizontal-stretch: 1;
+                                        spacing: 2px;
+                                        alignment: center;
+
+                                        Text {
+                                            text: entry.default-name;
+                                            color: Theme.text;
+                                            font-size: 13px;
+                                            font-weight: 600;
+                                            overflow: elide;
+                                        }
+
+                                        HorizontalLayout {
+                                            Rectangle {
+                                                horizontal-stretch: 0;
+                                                border-radius: 9px;
+                                                background: Theme.badge;
+
+                                                HorizontalLayout {
+                                                    padding-left: 6px;
+                                                    padding-right: 6px;
+                                                    padding-top: 1px;
+                                                    padding-bottom: 1px;
+
+                                                    Text {
+                                                        text: entry.is-wmi ? "WMI" : "DDC/CI";
+                                                        color: Theme.text-dim;
+                                                        font-size: 11px;
+                                                        font-weight: 600;
+                                                        vertical-alignment: center;
+                                                    }
+                                                }
+                                            }
+                                            Rectangle { horizontal-stretch: 1; }
+                                        }
+                                    }
+                                }
+
+                                // Right controls: custom name input + Hide toggle
+                                HorizontalLayout {
+                                    horizontal-stretch: 0;
+                                    spacing: 14px;
+
+                                    Rectangle {
+                                        width: 240px;
+                                        FluentTextInput {
+                                            x: 0px;
+                                            y: (parent.height - self.height) / 2;
+                                            width: parent.width;
+                                            stored-text: entry.custom-name;
+                                            placeholder: entry.default-name;
+                                            edited(value) => { root.set-name(entry.id, value); }
+                                            accepted(value) => { root.set-name(entry.id, value); }
+                                        }
+                                    }
+
+                                    HorizontalLayout {
+                                        spacing: 8px;
+
+                                        Rectangle {
+                                            width: hide-lbl.preferred-width;
+                                            hide-lbl := Text {
+                                                y: (parent.height - self.height) / 2;
+                                                text: I18n.t("common.hide");
+                                                color: Theme.text;
+                                                font-size: 13px;
+                                                vertical-alignment: center;
+                                            }
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.set-hidden(entry.id, !entry.hidden); }
+                                            }
+                                        }
+
+                                        Rectangle {
+                                            width: 34px;
+                                            FluentToggle {
+                                                x: 0px;
+                                                y: (parent.height - self.height) / 2;
+                                                compact: true;
+                                                checked: entry.hidden;
+                                                toggled(hidden) => { root.set-hidden(entry.id, hidden); }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Thin Fluent scrollbar thumb when content overflows
+        if shell.preferred-height > flick.height && flick.height > 0px: Rectangle {
+            x: parent.width - 6px;
+            y: 4px + (-flick.viewport-y / max(1px, shell.preferred-height - flick.height))
+                * max(0px, parent.height - 8px - max(32px, parent.height * (flick.height / shell.preferred-height)));
+            width: 6px;
+            height: max(32px, parent.height * (flick.height / shell.preferred-height));
+            border-radius: 3px;
+            background: Theme.track;
+        }
+    }
+}
