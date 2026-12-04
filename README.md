@@ -10,12 +10,12 @@
     <img src="https://img.shields.io/badge/RAM-~4%20MB-16A34A?style=flat-square" alt="~4 MB RAM" />
     <img src="https://img.shields.io/badge/Rust-Stable-CE422B?style=flat-square&logo=rust&logoColor=white" alt="Rust" />
     <a href="https://github.com/blaidq-a/BrightnessTray/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v0.1.0-16A34A?style=flat-square&logo=github&logoColor=white" alt="Release v0.1.0" />
+      <img src="https://img.shields.io/badge/Release-v0.2.0-16A34A?style=flat-square&logo=github&logoColor=white" alt="Release v0.2.0" />
     </a>
   </p>
 
   <h3>
-    <a href="https://github.com/blaidq-a/BrightnessTray/releases/latest">⬇ İndir / Download — v0.1.0</a>
+    <a href="https://github.com/blaidq-a/BrightnessTray/releases/latest">⬇ İndir / Download — v0.2.0</a>
   </h3>
 
   <p>
@@ -122,11 +122,10 @@ En güncel sürümü [Releases](https://github.com/blaidq-a/BrightnessTray/relea
 
 | Dosya | Tür | Açıklama |
 | :--- | :--- | :--- |
-| `BrightnessTray_0.1.0_x64-setup.exe` | Kurulum *(önerilen)* | Başlat menüsü kısayolu ve kaldırma desteği ile standart kurulum |
-| `BrightnessTray_0.1.0_x64-portable.exe` | Taşınabilir | Kurulum gerektirmez; sistemde **Microsoft Edge WebView2** bulunmalıdır *(Windows 11'de hazır gelir)* |
+| `BrightnessTray_0.2.0_x64-portable.exe` | Taşınabilir | Tek dosya, kurulum ve WebView2 gerektirmez |
 
-> [!IMPORTANT]
-> `v0.1.0` sürümü eski **Tauri/WebView2** derlemesidir (~150 MB RAM). Yeni yerel (Slint, ~4 MB) sürüm henüz yayınlanmadı; şimdilik [kaynaktan derleyerek](#derleme) kullanabilirsiniz.
+> [!NOTE]
+> Kurulum paketi yoktur. Exe'yi kalıcı bir klasöre (ör. `%LOCALAPPDATA%\BrightnessTray\`) koyup oradan çalıştırın; **Başlangıçta çalıştır** seçeneği exe'nin o anki konumunu kaydeder. Eski Tauri/WebView2 sürümü (`v0.1.0`, ~150 MB RAM) [Releases](https://github.com/blaidq-a/BrightnessTray/releases) sayfasında durmaktadır.
 
 1. İndirdiğiniz `.exe` dosyasını çalıştırın.
 2. Uygulama sistem tepsisinde güneş simgesi olarak açılır.
@@ -236,10 +235,9 @@ A lightweight Windows system tray app to adjust external monitor brightness over
 
 Get the latest release from [GitHub Releases](https://github.com/blaidq-a/BrightnessTray/releases/latest):
 
-- `BrightnessTray_0.1.0_x64-setup.exe` — Standard installer (**recommended**)
-- `BrightnessTray_0.1.0_x64-portable.exe` — Portable executable (requires Microsoft Edge WebView2, preinstalled on Windows 11)
+- `BrightnessTray_0.2.0_x64-portable.exe` — Single portable executable; no installer and no WebView2 needed.
 
-> **Note:** `v0.1.0` is the old Tauri/WebView2 build. The native Slint build is not released yet — build it from source for now.
+> **Note:** Put the exe in a permanent folder before enabling **Run at startup** (it registers the exe's current path). The old Tauri/WebView2 build (`v0.1.0`, ~150 MB RAM) is still available on the Releases page.
 
 > **SmartScreen notice:** Binaries are unsigned, so Windows SmartScreen may show a warning on first run. Click **More info → Run anyway** to continue.
 
