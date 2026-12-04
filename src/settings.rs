@@ -37,10 +37,20 @@ impl Default for Settings {
     }
 }
 
+/// A settings file is a few KB; refuse absurd sizes instead of exhausting memory.
+const MAX_SETTINGS_BYTES: u64 = 1024 * 1024;
+
+fn read_bounded(path: &std::path::Path) -> io::Result<Vec<u8>> {
+    if fs::metadata(path)?.len() > MAX_SETTINGS_BYTES {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "settings.json too large"));
+    }
+    fs::read(path)
+}
+
 impl Settings {
     pub fn load() -> Self {
         let mut settings: Self = settings_dir()
-            .and_then(|dir| fs::read(dir.join("settings.json")))
+            .and_then(|dir| read_bounded(&dir.join("settings.json")))
             .and_then(|contents| serde_json::from_slice(&contents).map_err(io::Error::from))
             .unwrap_or_default();
         settings.normalize();

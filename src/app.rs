@@ -205,10 +205,14 @@ impl App {
     }
 
     pub fn refresh(&self) {
+        // One scan running plus one queued is enough; extra clicks add nothing.
+        if self.pending_scans.get() >= 2 {
+            return;
+        }
         self.pending_scans.set(self.pending_scans.get() + 1);
         self.flyout.set_loading(true);
         let controller = Arc::clone(&self.controller);
-        std::thread::spawn(move || {
+        let spawned = std::thread::Builder::new().spawn(move || {
             controller.refresh();
             dispatch(|app| {
                 let remaining = app.pending_scans.get() - 1;
@@ -218,6 +222,12 @@ impl App {
                 app.push_monitors(&app.controller.monitors());
             });
         });
+        if let Err(error) = spawned {
+            eprintln!("Could not start monitor scan: {error}");
+            let remaining = self.pending_scans.get() - 1;
+            self.pending_scans.set(remaining);
+            self.flyout.set_loading(remaining != 0);
+        }
     }
 
     fn set_vcp(&self, id: &str, code: u8, value: i32) {

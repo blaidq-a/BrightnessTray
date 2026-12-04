@@ -270,7 +270,11 @@ pub fn write(dev: &Device, code: u8, value: u32) -> bool {
         }
         None if code == VCP_BRIGHTNESS => {
             const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            std::process::Command::new("powershell")
+            // Absolute path: Command::new("powershell") would search the app folder first.
+            let system_root = std::env::var_os("SystemRoot").unwrap_or_else(|| r"C:\Windows".into());
+            let powershell = std::path::Path::new(&system_root)
+                .join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
+            std::process::Command::new(powershell)
                 .args(["-NoProfile", "-NonInteractive", "-Command",
                     &format!("(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods | Select-Object -First 1 | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{{Timeout=1;Brightness={value}}}) | Out-Null")])
                 .creation_flags(CREATE_NO_WINDOW)

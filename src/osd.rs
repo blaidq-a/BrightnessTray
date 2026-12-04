@@ -11,7 +11,7 @@ use windows::{
             RECT, SIZE, WPARAM,
         },
         Graphics::Gdi::{
-            CreateCompatibleDC, CreateDIBSection, CreateFontW, DeleteDC, DeleteObject, DrawTextW,
+            CreateCompatibleDC, CreateDIBSection, CreateFontW, DeleteDC, DeleteObject, DrawTextW, GdiFlush,
             GetDC, GetMonitorInfoW, GetTextFaceW, MonitorFromPoint, ReleaseDC, SelectObject,
             SetBkColor, SetBkMode, SetTextColor, AC_SRC_ALPHA, AC_SRC_OVER, ANTIALIASED_QUALITY,
             BITMAPINFO, BITMAPINFOHEADER, BI_RGB, BLENDFUNCTION, CLIP_DEFAULT_PRECIS,
@@ -458,6 +458,7 @@ fn draw_number_gdi(
             DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX,
         );
 
+        let _ = GdiFlush();
         let src = std::slice::from_raw_parts(bits.cast::<u8>(), byte_len);
         let pm_w = pixmap.width() as i32;
         let pm_h = pixmap.height() as i32;
