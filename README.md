@@ -6,7 +6,8 @@
 
   <p>
     <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=flat-square&logo=windows&logoColor=white" alt="Windows 10/11" />
-    <img src="https://img.shields.io/badge/Tauri-2-FFC131?style=flat-square&logo=tauri&logoColor=1E1E1E" alt="Tauri 2" />
+    <img src="https://img.shields.io/badge/Slint-1.16-2379F4?style=flat-square&logo=slint&logoColor=white" alt="Slint 1.16" />
+    <img src="https://img.shields.io/badge/RAM-~4%20MB-16A34A?style=flat-square" alt="~4 MB RAM" />
     <img src="https://img.shields.io/badge/Rust-Stable-CE422B?style=flat-square&logo=rust&logoColor=white" alt="Rust" />
     <a href="https://github.com/blaidq-a/BrightnessTray/releases/latest">
       <img src="https://img.shields.io/badge/Release-v0.1.0-16A34A?style=flat-square&logo=github&logoColor=white" alt="Release v0.1.0" />
@@ -19,7 +20,7 @@
 
   <p>
     Harici monitörlerin parlaklığını Windows sistem tepsisinden <strong>DDC/CI</strong> ile, dizüstü dahili ekranlarını ise <strong>WMI</strong> ile ayarlayan hafif ve hızlı uygulama.<br />
-    <strong>Tauri 2 + Rust</strong> ile geliştirilmiştir (~3.5 MB).
+    <strong>Rust + <a href="https://slint.dev">Slint</a></strong> ile yerel arayüz: tek süreç, WebView yok, boştayken <strong>~4 MB RAM</strong>.
   </p>
 
   <p>
@@ -56,7 +57,7 @@
 - 💻 **DDC/CI ve WMI desteği:** Harici monitörler DDC/CI, dizüstü bilgisayar dahili panelleri ise WMI üzerinden yönetilir.
 - 🏷️ **Monitör yönetimi:** Ekranları özel isimlerle yeniden adlandırın, kullanmadıklarınızı listeden gizleyin.
 - 🚀 **Başlangıçta çalıştırma:** Windows açıldığında sistem tepsisinde sessizce başlar.
-- ⚡ **Hafif ve taşınabilir yapılandırma:** Tauri 2 + Rust mimarisiyle ~3.5 MB çalıştırılabilir dosya. Ayarlar `%APPDATA%\BrightnessTray\settings.json` dosyasında tutulur.
+- ⚡ **Gerçekten hafif:** Yerel Slint arayüzü (yazılım çizici), tek süreç ve WebView2 yok; boştayken ~4 MB özel bellek (eski Tauri/WebView2 sürümünde ~150 MB). Ayarlar `%APPDATA%\BrightnessTray\settings.json` dosyasında tutulur.
 
 ---
 
@@ -124,6 +125,9 @@ En güncel sürümü [Releases](https://github.com/blaidq-a/BrightnessTray/relea
 | `BrightnessTray_0.1.0_x64-setup.exe` | Kurulum *(önerilen)* | Başlat menüsü kısayolu ve kaldırma desteği ile standart kurulum |
 | `BrightnessTray_0.1.0_x64-portable.exe` | Taşınabilir | Kurulum gerektirmez; sistemde **Microsoft Edge WebView2** bulunmalıdır *(Windows 11'de hazır gelir)* |
 
+> [!IMPORTANT]
+> `v0.1.0` sürümü eski **Tauri/WebView2** derlemesidir (~150 MB RAM). Yeni yerel (Slint, ~4 MB) sürüm henüz yayınlanmadı; şimdilik [kaynaktan derleyerek](#derleme) kullanabilirsiniz.
+
 1. İndirdiğiniz `.exe` dosyasını çalıştırın.
 2. Uygulama sistem tepsisinde güneş simgesi olarak açılır.
 3. Simgeye tıklayarak monitör parlaklığınızı ayarlayabilir, sağ tıklayarak **Ayarlar** penceresini açabilirsiniz.
@@ -174,45 +178,46 @@ Ek kontroller yalnızca monitör ilgili DDC/CI VCP komutlarını desteklediğind
 
 ### Gereksinimler
 
-- **Node.js 20+**
 - **Rust** (stable, MSVC araç zinciri)
-- **Microsoft Edge WebView2**
+
+Node.js veya WebView2 gerekmez.
 
 ### Derleme Adımları
 
 ```powershell
-npm install
-npm run tauri build
+cargo build --release
 ```
 
-Derleme çıktısı `src-tauri/target/release/bundle/nsis/` klasöründe oluşturulur.
+Derleme çıktısı tek dosyadır: `target/release/brightness-tray.exe`. Kurulum paketi (NSIS) şu an üretilmiyor.
 
 ### Proje Yapısı
 
 ```text
 BrightnessTray/
-├── flyout.html / settings.html / osd.html   # Pencere giriş noktaları
-├── src/                                     # Arayüz (TypeScript + CSS)
-│   ├── flyout.ts                            # Sistem tepsisi parlaklık paneli
-│   ├── settings.ts                          # Ayarlar penceresi
-│   ├── osd.ts                               # Ekranda parlaklık göstergesi (OSD)
-│   ├── i18n.ts                              # Türkçe / English çeviriler
-│   └── styles/
-│       ├── fluent.css                       # Fluent arayüz stilleri
-│       └── themes.css                       # 7 tema renk paleti
-└── src-tauri/src/                           # Rust arka ucu (Tauri 2)
-    ├── main.rs                              # Uygulama yaşam döngüsü, tray ve pencere konumlandırma
-    ├── commands.rs                          # Arayüzden çağrılan Tauri komutları
-    ├── hotkeys.rs                           # Global kısayollar ve OSD tetikleme
-    ├── settings.rs                          # settings.json okuma/yazma
-    ├── monitors.rs                          # DDC/CI ve WMI monitör erişimi
-    ├── worker.rs                            # Monitör başına iş parçacığı
-    └── tray_scroll.rs                       # Tray ikonu üzerinde fare tekerleği yakalama
+├── ui/                    # Slint arayüzü
+│   ├── app.slint          # Dışa aktarılan pencereler ve ortak tipler
+│   ├── flyout.slint       # Sistem tepsisi parlaklık paneli
+│   ├── settings.slint     # Ayarlar penceresi
+│   └── common.slint       # Tema, çeviri, kaydırıcı, buton ve simgeler
+├── src/                   # Rust
+│   ├── main.rs            # Tek örnek kontrolü ve başlangıç
+│   ├── app.rs             # Pencereler, tray olayları, ayar uygulama
+│   ├── osd.rs             # Yerel katmanlı OSD penceresi (tiny-skia)
+│   ├── tray.rs            # Tray simgesi ve menüsü
+│   ├── hotkeys.rs         # Global kısayollar
+│   ├── autostart.rs       # Başlangıçta çalıştırma (HKCU\...\Run)
+│   ├── placement.rs       # Panelin tray simgesine göre konumu
+│   ├── theme.rs, i18n.rs  # 7 tema paleti, Türkçe / English metinler
+│   ├── settings.rs        # settings.json okuma/yazma
+│   ├── monitors.rs        # DDC/CI ve WMI monitör erişimi
+│   ├── worker.rs          # Monitör başına iş parçacığı
+│   └── tray_scroll.rs     # Tray ikonu üzerinde fare tekerleği
+└── docs/legacy-ui/        # Eski Tauri/WebView arayüzü (referans)
 ```
 
 ---
 
-> 💡 *BrightnessTray, [Twinkle Tray](https://twinkletray.com/)'den ilham alınarak geliştirilmiştir.*
+> 💡 *BrightnessTray, [Twinkle Tray](https://twinkletray.com/)'den ilham alınarak geliştirilmiştir. Arayüz [Slint](https://slint.dev) ile yapılmıştır.*
 
 ---
 
@@ -225,7 +230,7 @@ BrightnessTray/
 
 ### BrightnessTray
 
-A lightweight Windows system tray app to adjust external monitor brightness over **DDC/CI** (and built-in laptop panels via **WMI**), built with **Tauri 2 + Rust** (~3.5 MB executable).
+A lightweight Windows system tray app to adjust external monitor brightness over **DDC/CI** (and built-in laptop panels via **WMI**), built with **Rust + [Slint](https://slint.dev)**: native UI, single process, no WebView, **~4 MB RAM** at idle (the old Tauri/WebView2 build used ~150 MB).
 
 #### Download
 
@@ -233,6 +238,8 @@ Get the latest release from [GitHub Releases](https://github.com/blaidq-a/Bright
 
 - `BrightnessTray_0.1.0_x64-setup.exe` — Standard installer (**recommended**)
 - `BrightnessTray_0.1.0_x64-portable.exe` — Portable executable (requires Microsoft Edge WebView2, preinstalled on Windows 11)
+
+> **Note:** `v0.1.0` is the old Tauri/WebView2 build. The native Slint build is not released yet — build it from source for now.
 
 > **SmartScreen notice:** Binaries are unsigned, so Windows SmartScreen may show a warning on first run. Click **More info → Run anyway** to continue.
 
@@ -268,17 +275,16 @@ Settings are stored at `%APPDATA%\BrightnessTray\settings.json`.
 
 #### Build from Source
 
-Prerequisites: **Node.js 20+**, **Rust (stable, MSVC)**, **WebView2**.
+Prerequisites: **Rust (stable, MSVC)**. No Node.js or WebView2 needed.
 
 ```powershell
-npm install
-npm run tauri build
+cargo build --release
 ```
 
-Installer output: `src-tauri/target/release/bundle/nsis/`
+Output: a single `target/release/brightness-tray.exe` (no installer is produced right now).
 
-**Project layout:** `src/` contains the TypeScript UI (`flyout`, `settings`, `osd`), `i18n`, and `styles/themes`; `src-tauri/src/` contains the Rust backend (`main`, `commands`, `hotkeys`, `settings`, `monitors` for DDC/CI & WMI, `worker` with per-monitor worker threads, and `tray_scroll`).
+**Project layout:** `ui/` holds the Slint UI (`flyout`, `settings`, shared `common` components/themes); `src/` holds the Rust code (`app` window/tray wiring, `osd` native layered OSD window, `tray`, `hotkeys`, `autostart`, `placement`, `theme`, `i18n`, `settings`, `monitors` for DDC/CI & WMI, `worker` per-monitor threads, `tray_scroll`). The old web UI is kept in `docs/legacy-ui/` for reference.
 
-*Inspired by [Twinkle Tray](https://twinkletray.com/).*
+*Inspired by [Twinkle Tray](https://twinkletray.com/). UI built with [Slint](https://slint.dev).*
 
 </details>
