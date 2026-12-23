@@ -190,11 +190,13 @@ Node.js veya WebView2 gerekmez.
 cargo build --release
 ```
 
-Çıktı: `target/release/brightness-tray.exe`. Kurulum paketi için [NSIS 3](https://nsis.sourceforge.io/) ile:
+Çıktı: `target/release/brightness-tray.exe`. Yayınlanacak exe ve kurulum paketi için ([NSIS 3](https://nsis.sourceforge.io/) gerekir):
 
 ```powershell
-makensis /DVERSION=0.2.1 installer\installer.nsi
+powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ```
+
+Bu betik, derleyicinin exe'ye gömdüğü `C:\Users\<ad>` yollarını gizler; düz `cargo build` gizlemez.
 
 ### Proje Yapısı
 
@@ -289,7 +291,7 @@ Prerequisites: **Rust (stable, MSVC)**. No Node.js or WebView2 needed.
 cargo build --release
 ```
 
-Output: `target/release/brightness-tray.exe`. Installer (NSIS 3): `makensis /DVERSION=0.2.1 installer\installer.nsi`.
+Output: `target/release/brightness-tray.exe`. To build the files for a release (needs NSIS 3), run `powershell -ExecutionPolicy Bypass -File installer\build.ps1`; it also keeps your `C:\Users\<name>` path out of the exe, which plain `cargo build` does not.
 
 **Project layout:** `ui/` holds the Slint UI (`flyout`, `settings`, shared `common` components/themes); `src/` holds the Rust code (`app` window/tray wiring, `osd` native layered OSD window, `tray`, `hotkeys`, `autostart`, `placement`, `theme`, `i18n`, `settings`, `monitors` for DDC/CI & WMI, `worker` per-monitor threads, `tray_scroll`). The old web UI is kept in `docs/legacy-ui/` for reference.
 

@@ -1,5 +1,5 @@
 ; BrightnessTray per-user installer (NSIS 3).
-; Build: makensis /DVERSION=0.2.0 /DOUTFILE=<path>\BrightnessTray_0.2.0_x64-setup.exe installer\installer.nsi
+; Build: powershell -ExecutionPolicy Bypass -File installer\build.ps1
 ; Installs to %LOCALAPPDATA%\BrightnessTray (same folder as the old v0.1.0 installer),
 ; so it upgrades an existing install in place. No admin rights needed.
 
