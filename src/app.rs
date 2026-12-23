@@ -70,7 +70,14 @@ pub struct App {
     entries: Rc<VecModel<MonitorEntry>>,
     osd_timer: Timer,
     status_timer: Timer,
+    rescan_timer: Timer,
+    /// Automatic follow-up scans done since the last display event.
+    rescan_attempts: Cell<u32>,
 }
+
+/// Lets a burst of display events end, and gives a waking monitor time to answer DDC.
+const RESCAN_DELAY: Duration = Duration::from_millis(1500);
+const MAX_RESCAN_ATTEMPTS: u32 = 3;
 
 pub fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut prefs = Settings::load();
@@ -95,7 +102,7 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         flyout,
         settings,
         osd,
-        controller: Arc::new(Controller::empty()),
+        controller: Arc::new(Controller::new(displays_changed)),
         tray: Tray::new(&prefs)?,
         prefs: Arc::new(Mutex::new(prefs)),
         tray_rect: Cell::default(),
@@ -109,6 +116,8 @@ pub fn run() -> Result<(), Box<dyn std::error::Error>> {
         entries: Rc::default(),
         osd_timer: Timer::default(),
         status_timer: Timer::default(),
+        rescan_timer: Timer::default(),
+        rescan_attempts: Cell::default(),
     };
     app.connect_windows();
     app.sync_widgets(&app.prefs.lock().unwrap());
@@ -213,13 +222,18 @@ impl App {
         self.flyout.set_loading(true);
         let controller = Arc::clone(&self.controller);
         let spawned = std::thread::Builder::new().spawn(move || {
-            controller.refresh();
-            dispatch(|app| {
+            let silent = controller.refresh();
+            dispatch(move |app| {
                 let remaining = app.pending_scans.get() - 1;
                 app.pending_scans.set(remaining);
                 app.flyout.set_loading(remaining != 0);
                 // Read the latest snapshot so a queued scan result cannot undo a slider update.
                 app.push_monitors(&app.controller.monitors());
+                let attempts = app.rescan_attempts.get();
+                if silent && remaining == 0 && !app.rescan_timer.running() && attempts < MAX_RESCAN_ATTEMPTS {
+                    app.rescan_attempts.set(attempts + 1);
+                    app.start_rescan_timer(RESCAN_DELAY * 2 * (attempts + 1));
+                }
             });
         });
         if let Err(error) = spawned {
@@ -228,6 +242,11 @@ impl App {
             self.pending_scans.set(remaining);
             self.flyout.set_loading(remaining != 0);
         }
+    }
+
+    fn start_rescan_timer(&self, delay: Duration) {
+        self.rescan_timer
+            .start(TimerMode::SingleShot, delay, || with_app(App::refresh));
     }
 
     fn set_vcp(&self, id: &str, code: u8, value: i32) {
@@ -637,6 +656,15 @@ fn report<T, E: std::fmt::Display>(result: Result<T, E>) {
     if let Err(error) = result {
         eprintln!("BrightnessTray: {error}");
     }
+}
+
+/// Monitor handles go stale when a monitor sleeps or is reconnected; open new ones.
+/// Callable from any thread; bursts collapse into one scan.
+pub fn displays_changed() {
+    dispatch(|app| {
+        app.rescan_attempts.set(0);
+        app.start_rescan_timer(RESCAN_DELAY);
+    });
 }
 
 pub fn wake() {

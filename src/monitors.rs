@@ -61,6 +61,9 @@ impl Drop for PhysHandle {
 pub struct Device {
     pub info: MonitorInfo,
     pub handle: Option<PhysHandle>, // None => WMI internal panel
+    /// False when a known monitor is attached but did not answer (e.g. still waking up);
+    /// `info` then holds its last known values.
+    pub responsive: bool,
 }
 
 fn wide_to_string(w: &[u16]) -> String {
@@ -163,24 +166,29 @@ fn query_wmi() -> WmiData {
     data
 }
 
-fn probe(h: PhysHandle, id: String, name: String) -> Option<Device> {
+fn probe(h: PhysHandle, id: String, name: String, known: Option<&MonitorInfo>) -> Option<Device> {
     let handle = h.0;
-    let (brightness, max) = get_vcp(handle, VCP_BRIGHTNESS)?;
+    let Some((brightness, max)) = get_vcp(handle, VCP_BRIGHTNESS) else {
+        let info = MonitorInfo { name, ..known?.clone() };
+        return Some(Device { info, handle: Some(h), responsive: false });
+    };
     let info = MonitorInfo {
         id,
         name,
         brightness,
         max_brightness: max.max(1),
-        contrast: get_vcp(handle, VCP_CONTRAST).map(|v| v.0),
-        volume: get_vcp(handle, VCP_VOLUME).map(|v| v.0),
-        supports_power: get_vcp(handle, VCP_POWER).is_some(),
+        contrast: get_vcp(handle, VCP_CONTRAST).map(|v| v.0).or(known.and_then(|k| k.contrast)),
+        volume: get_vcp(handle, VCP_VOLUME).map(|v| v.0).or(known.and_then(|k| k.volume)),
+        supports_power: get_vcp(handle, VCP_POWER).is_some() || known.is_some_and(|k| k.supports_power),
         kind: MonitorKind::Ddc,
     };
-    Some(Device { info, handle: Some(h) })
+    Some(Device { info, handle: Some(h), responsive: true })
 }
 
 /// Enumerate every controllable monitor. Blocking (DDC probing is slow), probes in parallel.
-pub fn enumerate() -> Vec<Device> {
+/// `known` monitors that are attached but silent are kept. The flag is true when any
+/// attached external monitor did not answer, i.e. another scan may find more.
+pub fn enumerate(known: &[MonitorInfo]) -> (Vec<Device>, bool) {
     let wmi = thread::spawn(query_wmi);
 
     let mut hmons: Vec<HMONITOR> = Vec::new();
@@ -219,17 +227,22 @@ pub fn enumerate() -> Vec<Device> {
 
     let wmi = wmi.join().unwrap_or(WmiData { names: HashMap::new(), internal: None });
 
-    let mut devices: Vec<Device> = thread::scope(|s| {
+    let internal_id = wmi.internal.as_ref().map(|(key, _)| key.clone());
+    let probed: Vec<(bool, Option<Device>)> = thread::scope(|s| {
         let jobs: Vec<_> = candidates
             .into_iter()
             .map(|(h, id, fallback, key)| {
                 let name = wmi.names.get(&key).cloned().unwrap_or(fallback);
+                let known = known.iter().find(|m| m.id == id && m.kind == MonitorKind::Ddc);
+                let external = internal_id.as_ref() != Some(&id);
                 // Handle moves into the probe; dropped (destroyed) if not DDC-capable.
-                s.spawn(move || probe(h, id, name))
+                (external, s.spawn(move || probe(h, id, name, known)))
             })
             .collect();
-        jobs.into_iter().filter_map(|j| j.join().ok().flatten()).collect()
+        jobs.into_iter().map(|(external, j)| (external, j.join().ok().flatten())).collect()
     });
+    let silent = probed.iter().any(|(external, d)| *external && !d.as_ref().is_some_and(|d| d.responsive));
+    let mut devices: Vec<Device> = probed.into_iter().filter_map(|(_, d)| d).collect();
 
     if let Some((key, b)) = wmi.internal {
         if !devices.iter().any(|d| d.info.id == key) {
@@ -245,10 +258,11 @@ pub fn enumerate() -> Vec<Device> {
                     kind: MonitorKind::Wmi,
                 },
                 handle: None,
+                responsive: true,
             });
         }
     }
-    devices
+    (devices, silent)
 }
 
 /// Read the current value of one VCP code (DDC only).
