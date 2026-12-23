@@ -10,12 +10,12 @@
     <img src="https://img.shields.io/badge/RAM-~4%20MB-16A34A?style=flat-square" alt="~4 MB RAM" />
     <img src="https://img.shields.io/badge/Rust-Stable-CE422B?style=flat-square&logo=rust&logoColor=white" alt="Rust" />
     <a href="https://github.com/blaidq-a/BrightnessTray/releases/latest">
-      <img src="https://img.shields.io/badge/Release-v0.2.0-16A34A?style=flat-square&logo=github&logoColor=white" alt="Release v0.2.0" />
+      <img src="https://img.shields.io/badge/Release-v0.2.1-16A34A?style=flat-square&logo=github&logoColor=white" alt="Release v0.2.1" />
     </a>
   </p>
 
   <h3>
-    <a href="https://github.com/blaidq-a/BrightnessTray/releases/latest">⬇ İndir / Download — v0.2.0</a>
+    <a href="https://github.com/blaidq-a/BrightnessTray/releases/latest">⬇ İndir / Download — v0.2.1</a>
   </h3>
 
   <p>
@@ -122,8 +122,8 @@ En güncel sürümü [Releases](https://github.com/blaidq-a/BrightnessTray/relea
 
 | Dosya | Tür | Açıklama |
 | :--- | :--- | :--- |
-| `BrightnessTray_0.2.0_x64-setup.exe` | Kurulum *(önerilen)* | Yönetici izni istemez; Başlat menüsü kısayolu ve kaldırma desteği. Eski `v0.1.0` kurulumunun üzerine kurulur |
-| `BrightnessTray_0.2.0_x64-portable.exe` | Taşınabilir | Tek dosya, kurulum gerektirmez |
+| `BrightnessTray_0.2.1_x64-setup.exe` | Kurulum *(önerilen)* | Yönetici izni istemez; Başlat menüsü kısayolu ve kaldırma desteği. Eski `v0.1.0` kurulumunun üzerine kurulur |
+| `BrightnessTray_0.2.1_x64-portable.exe` | Taşınabilir | Tek dosya, kurulum gerektirmez |
 
 Hiçbiri WebView2 gerektirmez.
 
@@ -193,7 +193,7 @@ cargo build --release
 Çıktı: `target/release/brightness-tray.exe`. Kurulum paketi için [NSIS 3](https://nsis.sourceforge.io/) ile:
 
 ```powershell
-makensis /DVERSION=0.2.0 installer\installer.nsi
+makensis /DVERSION=0.2.1 installer\installer.nsi
 ```
 
 ### Proje Yapısı
@@ -242,8 +242,8 @@ A lightweight Windows system tray app to adjust external monitor brightness over
 
 Get the latest release from [GitHub Releases](https://github.com/blaidq-a/BrightnessTray/releases/latest):
 
-- `BrightnessTray_0.2.0_x64-setup.exe` — Per-user installer (**recommended**, no admin rights): Start menu shortcut, uninstaller, upgrades a v0.1.0 install in place
-- `BrightnessTray_0.2.0_x64-portable.exe` — Single portable executable
+- `BrightnessTray_0.2.1_x64-setup.exe` — Per-user installer (**recommended**, no admin rights): Start menu shortcut, uninstaller, upgrades a v0.1.0 install in place
+- `BrightnessTray_0.2.1_x64-portable.exe` — Single portable executable
 
 Neither needs WebView2.
 
@@ -289,7 +289,7 @@ Prerequisites: **Rust (stable, MSVC)**. No Node.js or WebView2 needed.
 cargo build --release
 ```
 
-Output: `target/release/brightness-tray.exe`. Installer (NSIS 3): `makensis /DVERSION=0.2.0 installer\installer.nsi`.
+Output: `target/release/brightness-tray.exe`. Installer (NSIS 3): `makensis /DVERSION=0.2.1 installer\installer.nsi`.
 
 **Project layout:** `ui/` holds the Slint UI (`flyout`, `settings`, shared `common` components/themes); `src/` holds the Rust code (`app` window/tray wiring, `osd` native layered OSD window, `tray`, `hotkeys`, `autostart`, `placement`, `theme`, `i18n`, `settings`, `monitors` for DDC/CI & WMI, `worker` per-monitor threads, `tray_scroll`). The old web UI is kept in `docs/legacy-ui/` for reference.
 
